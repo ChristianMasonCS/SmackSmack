@@ -1,0 +1,25 @@
+[gd_scene load_steps=2 format=3 uid="uid://cd68qboknev02"]
+
+[ext_resource type="Script" uid="uid://b05p1bwugdh34" path="res://scripts/HUDPanel.gd" id="1_caeyj"]
+
+[node name="HUDPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 4.3
+script = ExtResource("1_caeyj")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Row" type="HBoxContainer" parent="Margin"]
+layout_mode = 2
+
+[node name="Gauge" type="TextureRect" parent="Margin"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Margin"]
+layout_mode = 2

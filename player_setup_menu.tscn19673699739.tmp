@@ -1,0 +1,74 @@
+[gd_scene load_steps=2 format=3 uid="uid://c2b3isdvkpgvv"]
+
+[ext_resource type="Script" uid="uid://b2d73drdpppia" path="res://player_setup_menu.gd" id="1_jr5af"]
+
+[node name="PlayerSetupMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_jr5af")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="RootVBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="PlayerRow0" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/RootVBox/PlayerRow0"]
+layout_mode = 2
+
+[node name="NameEdit" type="LineEdit" parent="MarginContainer/RootVBox/PlayerRow0"]
+layout_mode = 2
+
+[node name="ColorOption" type="OptionButton" parent="MarginContainer/RootVBox/PlayerRow0"]
+layout_mode = 2
+
+[node name="PlayerRow1" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/RootVBox/PlayerRow1"]
+layout_mode = 2
+
+[node name="NameEdit" type="LineEdit" parent="MarginContainer/RootVBox/PlayerRow1/Label"]
+layout_mode = 0
+offset_right = 68.5625
+offset_bottom = 31.0
+
+[node name="ColorOption" type="OptionButton" parent="MarginContainer/RootVBox/PlayerRow1"]
+layout_mode = 2
+
+[node name="PlayerRow2" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/RootVBox/PlayerRow2"]
+layout_mode = 2
+
+[node name="NameEdit" type="LineEdit" parent="MarginContainer/RootVBox/PlayerRow2"]
+layout_mode = 2
+
+[node name="ColorOption" type="OptionButton" parent="MarginContainer/RootVBox/PlayerRow2"]
+layout_mode = 2
+
+[node name="PlayerRow3" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/RootVBox/PlayerRow3"]
+layout_mode = 2
+
+[node name="NameEdit" type="LineEdit" parent="MarginContainer/RootVBox/PlayerRow3"]
+layout_mode = 2
+
+[node name="ColorOption" type="OptionButton" parent="MarginContainer/RootVBox/PlayerRow3"]
+layout_mode = 2
+
+[node name="StartButton" type="Button" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+text = "Start Game!"

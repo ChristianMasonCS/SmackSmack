@@ -1,0 +1,55 @@
+[gd_scene load_steps=6 format=3 uid="uid://c7mxskbgcenh7"]
+
+[ext_resource type="Script" uid="uid://cdpyp864qhyj1" path="res://scenes/player.gd" id="1_p0vlq"]
+[ext_resource type="Texture2D" uid="uid://duman6kwlys4q" path="res://assets/Smiler.png" id="2_v6fml"]
+[ext_resource type="Texture2D" uid="uid://b54hh34epaq4g" path="res://assets/Punch.png" id="3_3li8b"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7dm0k"]
+radius = 46.76
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_mdl7e"]
+
+[node name="player" type="CharacterBody2D"]
+script = ExtResource("1_p0vlq")
+device_id = null
+player_radius = null
+run_speed = null
+accel_ground = null
+accel_air = null
+friction = null
+gravity = null
+max_fall_speed = null
+jump_speed = null
+bounce = null
+min_bounce_speed = null
+punch_range = null
+punch_duration = null
+punch_cooldown = null
+punch_knockback = null
+punch_deadzone = null
+player_shove_strength = null
+player_min_shove_speed = null
+dash_speed = null
+dash_duration = null
+dash_cooldown = null
+dash_gravity_scale = null
+dash_air_control = null
+coyote_time = null
+jump_buffer_time = null
+spring_multiplier = null
+max_air_jumps = null
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_v6fml")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(1, -2)
+shape = SubResource("CircleShape2D_7dm0k")
+
+[node name="PunchArea" type="Area2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="PunchArea"]
+texture = ExtResource("3_3li8b")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PunchArea"]
+shape = SubResource("CapsuleShape2D_mdl7e")

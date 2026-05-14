@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3 uid="uid://c7mxskbgcenh7"]
+
+[ext_resource type="Script" uid="uid://cdpyp864qhyj1" path="res://scripts/player.gd" id="1_p0vlq"]
+[ext_resource type="Texture2D" uid="uid://duman6kwlys4q" path="res://assets/Smiler.png" id="2_v6fml"]
+[ext_resource type="Texture2D" uid="uid://b54hh34epaq4g" path="res://assets/Punch.png" id="3_3li8b"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_mdl7e"]
+radius = 19.75
+height = 49.26
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7dm0k"]
+radius = 46.76
+
+[node name="player" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 14
+script = ExtResource("1_p0vlq")
+
+[node name="PunchArea" type="Area2D" parent="."]
+collision_mask = 4
+
+[node name="Sprite2D" type="Sprite2D" parent="PunchArea"]
+texture = ExtResource("3_3li8b")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PunchArea"]
+shape = SubResource("CapsuleShape2D_mdl7e")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_v6fml")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(1, -2)
+shape = SubResource("CircleShape2D_7dm0k")
