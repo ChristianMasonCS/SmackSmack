@@ -12,6 +12,10 @@ func clear_manual_players(parent: Node) -> void:
 			child.queue_free()
 
 func spawn_players_for_connected_pads(parent: Node, viewport_size: Vector2) -> void:
+	if GameData.selected_players.size() > 0:
+		spawn_players_from_character_select(parent, viewport_size)
+		return
+
 	var pads := Input.get_connected_joypads()
 	print("Connected pads: ", pads)
 
@@ -50,6 +54,33 @@ func spawn_players_for_connected_pads(parent: Node, viewport_size: Vector2) -> v
 
 		if p.has_signal("died"):
 			p.died.connect(_on_player_died.bind(0))
+			
+func spawn_players_from_character_select(parent: Node, viewport_size: Vector2) -> void:
+	print("Spawning from character select: ", GameData.selected_players)
+
+	var center := viewport_size * 0.5
+	var spacing := 120.0
+	var total := GameData.selected_players.size()
+
+	for i in range(total):
+		var data = GameData.selected_players[i]
+
+		var p := PLAYER_SCENE.instantiate()
+
+		p.device_id = int(data.get("device_id", i))
+		p.player_name = str(data.get("name", "Player %d" % [i + 1]))
+
+		if data.has("character_name"):
+			p.character_name = str(data["character_name"])
+
+		p.position = center + Vector2((i - 0.5 * (total - 1)) * spacing, -64)
+		p.z_index = 10
+		parent.add_child(p)
+
+		players[p.device_id] = p
+
+		if p.has_signal("died"):
+			p.died.connect(_on_player_died.bind(p.device_id))
 
 func handle_joy_connection_changed(parent: Node, device: int, connected: bool, viewport_size: Vector2) -> void:
 	if connected:

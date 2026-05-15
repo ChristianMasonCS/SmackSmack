@@ -1,6 +1,10 @@
 extends CharacterBody2D
 class_name Player
 
+@export var character_name: String = "Fox Guy"
+@export var fox_frames: SpriteFrames
+@export var smiler_frames: SpriteFrames
+
 # Player characteristics
 @export var device_id: int = 0
 @export var player_radius: float = 47.0
@@ -136,6 +140,7 @@ func _ready() -> void:
 		player_name = defaults[min(device_id, defaults.size()-1)]
 		
 	add_to_group("players")
+	_apply_character_visuals()
 	
 	_pressure_timer = Timer.new()
 	_pressure_timer.wait_time = PRESSURE_DECAY_SECONDS
@@ -152,6 +157,14 @@ func _ready() -> void:
 	punch_area.body_entered.connect(_on_punch_body_entered)
 	punch_area.visible = false
 	punch_area.monitoring = false
+	
+func _apply_character_visuals() -> void:
+	if character_name == "Orb":
+		spr.sprite_frames = smiler_frames
+	else:
+		spr.sprite_frames = fox_frames
+
+	spr.play("default")
 	
 func _on_pressure_tick() -> void:
 	set_pressure_level(pressure_level - 1)

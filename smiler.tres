@@ -1,0 +1,54 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3 uid="uid://c7wc71lb4wy2v"]
+
+[ext_resource type="Texture2D" uid="uid://duman6kwlys4q" path="res://assets/Smiler.png" id="1_reguu"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4bcfm"]
+atlas = ExtResource("1_reguu")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v7dfa"]
+atlas = ExtResource("1_reguu")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_my1v2"]
+atlas = ExtResource("1_reguu")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ee2do"]
+atlas = ExtResource("1_reguu")
+region = Rect2(0, 0, 128, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4bcfm")
+}],
+"loop": true,
+"name": &"air",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v7dfa")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_my1v2")
+}],
+"loop": true,
+"name": &"jump",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ee2do")
+}],
+"loop": true,
+"name": &"run",
+"speed": 5.0
+}]
