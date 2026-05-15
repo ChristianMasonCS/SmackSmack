@@ -90,7 +90,7 @@ var _air_jumps_left: int = 0          # how many mid-air jumps remain
 
 const DEADZONE: float = 0.2
 
-@onready var spr: Sprite2D = $Sprite2D
+@onready var spr: AnimatedSprite2D = $AnimatedSprite2D
 
 signal died
 
@@ -135,8 +135,6 @@ func _ready() -> void:
 		var defaults := ["P1","P2","P3","P4"]
 		player_name = defaults[min(device_id, defaults.size()-1)]
 		
-	if spr and spr.texture == null:
-		spr.texture = load("res://icon.svg")
 	add_to_group("players")
 	
 	_pressure_timer = Timer.new()
@@ -476,11 +474,34 @@ func _physics_process(delta: float) -> void:
 	_handle_player_elastic_collisions_manual()
 
 	# -------------------------------------------------
-	# sprite facing
+	# sprite facing + animation
 	# -------------------------------------------------
-	if spr and absf(velocity.x) > 1.0:
-		_facing = -1 if velocity.x < 0.0 else 1
-		spr.flip_h = (_facing < 0)
+	if spr:
+
+		if absf(velocity.x) > 1.0:
+			_facing = -1 if velocity.x < 0.0 else 1
+			spr.flip_h = (_facing < 0)
+
+		if not is_on_floor():
+			if velocity.y < 0.0:
+				if spr.animation != "jump":
+					spr.play("jump")
+			else:
+				if spr.animation != "air":
+					spr.play("air")
+
+		elif absf(velocity.x) > 20.0:
+			if spr.animation != "run":
+				spr.play("run")
+		else:
+			if spr.animation != "default":
+				spr.play("default")
+
+		# tilt only while running on the floor
+		if is_on_floor() and absf(velocity.x) > 20.0:
+			spr.rotation_degrees = 10.0 * _facing
+		else:
+			spr.rotation_degrees = 0.0
 
 	_jump_prev = a_now
 	
