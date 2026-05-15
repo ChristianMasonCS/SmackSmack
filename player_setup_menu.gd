@@ -1,253 +1,182 @@
 extends Control
 
-const MAX_PLAYERS = 4
+const MAX_PLAYERS := 4
 
-const COLOR_CHOICES = [
-	{"label": "Red",    "color": Color(1.0, 0.3, 0.3)},
-	{"label": "Blue",   "color": Color(0.3, 0.5, 1.0)},
-	{"label": "Green",  "color": Color(0.3, 1.0, 0.4)},
-	{"label": "Yellow", "color": Color(1.0, 0.9, 0.3)},
+var _slots: Array = []
+var _pads: Array = []
+var _joined: Array = [false, false, false, false]
+var _selected_character: Array = [0, 0, 0, 0]
+var _player_names: Array = ["Player 1", "Player 2", "Player 3", "Player 4"]
+
+var _device_to_slot := {}
+var _slot_to_device := [-999, -999, -999, -999]
+
+var _characters := [
+	"Orb",
+	"Knight",
+	"Fox Guy",
+	"???"
 ]
 
-var _rows = []
-var _pads = []
-var _active_rows_count = 0
-
-# focus: 0.._active_rows_count (last index = start button)
-var _focus_row = 0
-# inside a row: 0 = name, 1 = color
-var _focus_column = 0
-
-@onready var _start_button = $MarginContainer/RootVBox/StartButton
+@onready var root_vbox: VBoxContainer = $MarginContainer/RootVBox
+@onready var character_row: HBoxContainer = $MarginContainer/RootVBox/CharacterRow
+@onready var message_label: Label = $MarginContainer/RootVBox/MessagePanel/MessageLabel
 
 
 func _ready() -> void:
-	# make sure root and margin are full screen
-	anchor_left = 0.0
-	anchor_top = 0.0
-	anchor_right = 1.0
-	anchor_bottom = 1.0
-	offset_left = 0.0
-	offset_top = 0.0
-	offset_right = 0.0
-	offset_bottom = 0.0
+	_setup_screen()
+	_build_slots()
+	_detect_controllers()
+	_refresh_all_slots()
+	_set_message("Press A to join")
+	print("SETUP MENU READY")
+	print("Connected joypads: ", Input.get_connected_joypads())
 
-	var mc = $MarginContainer
-	if mc:
-		mc.anchor_left = 0.0
-		mc.anchor_top = 0.0
-		mc.anchor_right = 1.0
-		mc.anchor_bottom = 1.0
-		mc.offset_left = 0.0
-		mc.offset_top = 0.0
-		mc.offset_right = 0.0
-		mc.offset_bottom = 0.0
 
-	_rows.clear()
+func _setup_screen() -> void:
+	anchor_left = 0
+	anchor_top = 0
+	anchor_right = 1
+	anchor_bottom = 1
+
+	$MarginContainer.anchor_left = 0
+	$MarginContainer.anchor_top = 0
+	$MarginContainer.anchor_right = 1
+	$MarginContainer.anchor_bottom = 1
+	$MarginContainer.offset_left = 56
+	$MarginContainer.offset_top = 80
+	$MarginContainer.offset_right = -56
+	$MarginContainer.offset_bottom = -32
+
+	root_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	root_vbox.add_theme_constant_override("separation", 32)
+
+	character_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	character_row.add_theme_constant_override("separation", 20)
+
+
+func _build_slots() -> void:
+	_slots.clear()
+
 	for i in range(MAX_PLAYERS):
-		var path = "MarginContainer/RootVBox/PlayerRow%d" % i
-		var row = get_node_or_null(path)
-		if row:
-			# give each row some vertical height
-			row.custom_minimum_size = Vector2(0, 64)
-		_rows.append(row)
+		var slot := VBoxContainer.new()
+		slot.name = "PlayerSlot%d" % i
+		slot.custom_minimum_size = Vector2(320, 760)
+		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot.add_theme_constant_override("separation", 12)
 
-	_pads = Input.get_connected_joypads()
-	print("SetupMenu pads: ", _pads)
+		var panel := PanelContainer.new()
+		panel.name = "CharacterPanel"
+		panel.custom_minimum_size = Vector2(320, 640)
 
-	var count = _pads.size()
-	if count == 0:
-		_pads = [0]
-		count = 1
+		var panel_label := Label.new()
+		panel_label.name = "CharacterLabel"
+		panel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		panel_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		panel_label.text = "Not Joined"
 
-	if count > MAX_PLAYERS:
-		count = MAX_PLAYERS
+		panel.add_child(panel_label)
 
-	_active_rows_count = count
+		var name_panel := PanelContainer.new()
+		name_panel.name = "NamePanel"
+		name_panel.custom_minimum_size = Vector2(320, 60)
 
-	# configure visible rows
-	for i in range(count):
-		var row = _rows[i]
-		if row == null:
-			continue
+		var name_label := Label.new()
+		name_label.name = "NameLabel"
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		name_label.text = "-------"
 
-		row.visible = true
+		name_panel.add_child(name_label)
 
-		var label = row.get_node_or_null("Label")
-		var name_edit = row.get_node_or_null("NameEdit")
-		var color_opt = row.get_node_or_null("ColorOption")
-		var dev_id = _pads[i]
+		slot.add_child(panel)
+		slot.add_child(name_panel)
 
-		if label:
-			label.text = "Player %d (Pad %d)" % [i + 1, dev_id]
-
-		if name_edit:
-			name_edit.text = "P%d" % [i + 1]
-			name_edit.focus_mode = Control.FOCUS_ALL
-			# make the name field wide
-			name_edit.custom_minimum_size = Vector2(280, 0)
-
-		if color_opt:
-			color_opt.clear()
-			var j = 0
-			while j < COLOR_CHOICES.size():
-				color_opt.add_item(COLOR_CHOICES[j]["label"])
-				j += 1
-			color_opt.focus_mode = Control.FOCUS_ALL
-			color_opt.custom_minimum_size = Vector2(140, 0)
-
-	# hide unused rows
-	for i in range(count, _rows.size()):
-		var row = _rows[i]
-		if row:
-			row.visible = false
-
-	if _start_button:
-		_start_button.focus_mode = Control.FOCUS_ALL
-		# keep it from stretching
-		_start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		_start_button.custom_minimum_size = Vector2(240, 48)
-		_start_button.pressed.connect(_on_start_pressed)
-
-	# initial focus: first row, name
-	_focus_row = 0
-	_focus_column = 0
-	_update_focus()
-	set_process_unhandled_input(true)
+		character_row.add_child(slot)
+		_slots.append(slot)
 
 
-func _on_start_pressed() -> void:
-	var count = _active_rows_count
-	if count <= 0:
-		return
-
-	GameConfig.player_setups.clear()
-
-	for i in range(count):
-		var row = _rows[i]
-		if row == null:
-			continue
-
-		var name_edit = row.get_node_or_null("NameEdit")
-		var color_opt = row.get_node_or_null("ColorOption")
-
-		var dev_id = _pads[i]
-
-		var player_name = "P%d" % [i + 1]
-		if name_edit:
-			player_name = name_edit.text
-
-		var color_index = 0
-		if color_opt:
-			color_index = color_opt.selected
-		if color_index < 0 or color_index >= COLOR_CHOICES.size():
-			color_index = 0
-
-		var color = COLOR_CHOICES[color_index]["color"]
-
-		GameConfig.player_setups.append({
-			"device_id": dev_id,
-			"player_name": player_name,
-			"color": color
-		})
-
-	get_tree().change_scene_to_packed(preload("res://scenes/Main.tscn"))
+func _detect_controllers() -> void:
+	_device_to_slot.clear()
+	_slot_to_device = [-999, -999, -999, -999]
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# D-pad / arrows drive ui_* by default.
-	if event.is_action_pressed("ui_down"):
-		_focus_row += 1
-		if _focus_row > _active_rows_count:
-			_focus_row = _active_rows_count
-		_focus_column = 0
-		_update_focus()
+	if event is InputEventJoypadButton and event.pressed:
+		print("ACCEPT PRESSED")
+		print("Event device: ", event.device)
+		print("Event class: ", event.get_class())
 
-	elif event.is_action_pressed("ui_up"):
-		_focus_row -= 1
-		if _focus_row < 0:
-			_focus_row = 0
-		_focus_column = 0
-		_update_focus()
+		var device_id := event.device
 
-	elif event.is_action_pressed("ui_left"):
-		if _focus_row < _active_rows_count and _focus_column == 1:
-			_focus_column = 0
-			_update_focus()
-		elif _focus_row < _active_rows_count and _focus_column == 0:
-			_change_color(-1)
+		if not _device_to_slot.has(device_id):
+			print("Device not assigned yet. Assigning device: ", device_id)
+			_assign_device_to_open_slot(device_id)
+			return
 
-	elif event.is_action_pressed("ui_right"):
-		if _focus_row < _active_rows_count and _focus_column == 0:
-			_focus_column = 1
-			_update_focus()
-		elif _focus_row < _active_rows_count and _focus_column == 1:
-			_change_color(1)
-
-	elif event.is_action_pressed("ui_accept"):
-		if _focus_row == _active_rows_count:
-			_on_start_pressed()
-		else:
-			var row = _rows[_focus_row]
-			if row == null:
-				return
-			if _focus_column == 0:
-				var name_edit = row.get_node_or_null("NameEdit")
-				if name_edit:
-					name_edit.grab_focus()
-			else:
-				_change_color(1)
+		print("Device already assigned to slot: ", _device_to_slot[device_id])
 
 
-func _change_color(delta_dir: int) -> void:
-	if _focus_row >= _active_rows_count:
+func _change_character(slot_index: int, direction: int) -> void:
+	if not _joined[slot_index]:
 		return
 
-	var row = _rows[_focus_row]
-	if row == null:
+	_selected_character[slot_index] += direction
+
+	if _selected_character[slot_index] < 0:
+		_selected_character[slot_index] = _characters.size() - 1
+
+	if _selected_character[slot_index] >= _characters.size():
+		_selected_character[slot_index] = 0
+
+	_refresh_slot(slot_index)
+
+
+func _refresh_all_slots() -> void:
+	for i in range(MAX_PLAYERS):
+		_refresh_slot(i)
+
+
+func _refresh_slot(i: int) -> void:
+	var slot = _slots[i]
+
+	var character_label: Label = slot.get_node("CharacterPanel/CharacterLabel")
+	var name_label: Label = slot.get_node("NamePanel/NameLabel")
+
+	if not _joined[i]:
+		character_label.text = "Not Joined\n\nPress A"
+		name_label.text = "-------"
+		slot.modulate = Color(0.45, 0.45, 0.45, 1.0)
 		return
 
-	var color_opt = row.get_node_or_null("ColorOption")
-	if color_opt == null:
-		return
+	var character_name = _characters[_selected_character[i]]
 
-	var idx = color_opt.selected
-	if idx < 0:
-		idx = 0
-
-	idx += delta_dir
-	if idx < 0:
-		idx = COLOR_CHOICES.size() - 1
-	if idx >= COLOR_CHOICES.size():
-		idx = 0
-
-	color_opt.select(idx)
+	character_label.text = "<  %s  >" % character_name
+	name_label.text = _player_names[i]
+	slot.modulate = Color(1, 1, 1, 1)
 
 
-func _update_focus() -> void:
-	# highlight rows/buttons and move focus caret
-	for i in range(_rows.size()):
-		var row = _rows[i]
-		if row == null:
-			continue
-		if i >= _active_rows_count:
-			row.visible = false
-			continue
+func _set_message(text: String) -> void:
+	message_label.text = text
+	
+func _assign_device_to_open_slot(device_id: int) -> void:
+	print("Trying to assign device: ", device_id)
+	print("Current slot map before: ", _slot_to_device)
 
-		var tint = Color(0.8, 0.8, 0.8, 1.0)
-		if i == _focus_row:
-			tint = Color(1.0, 1.0, 1.0, 1.0)
-		row.modulate = tint
+	for i in range(MAX_PLAYERS):
+		if _slot_to_device[i] == -999:
+			print("Assigning device ", device_id, " to player slot ", i)
 
-	if _focus_row < _active_rows_count:
-		var row = _rows[_focus_row]
-		if row:
-			var name_edit = row.get_node_or_null("NameEdit")
-			var color_opt = row.get_node_or_null("ColorOption")
-			if _focus_column == 0 and name_edit:
-				name_edit.grab_focus()
-			elif _focus_column == 1 and color_opt:
-				color_opt.grab_focus()
-	else:
-		if _start_button:
-			_start_button.grab_focus()
+			_slot_to_device[i] = device_id
+			_device_to_slot[device_id] = i
+			_joined[i] = true
+
+			print("Joined array now: ", _joined)
+			print("Slot map after: ", _slot_to_device)
+
+			_set_message("Player %d joined" % [i + 1])
+			_refresh_slot(i)
+			return
+
+	print("No open player slots")
+	_set_message("No open player slots")
