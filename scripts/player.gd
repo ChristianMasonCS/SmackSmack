@@ -4,6 +4,7 @@ class_name Player
 @export var character_name: String = "Fox Guy"
 @export var fox_frames: SpriteFrames
 @export var smiler_frames: SpriteFrames
+@export var bat_frames: SpriteFrames
 
 # Player characteristics
 @export var device_id: int = 0
@@ -161,8 +162,18 @@ func _ready() -> void:
 func _apply_character_visuals() -> void:
 	if character_name == "Orb":
 		spr.sprite_frames = smiler_frames
+		spr.scale = Vector2(1.0, 1.0)
+		spr.position = Vector2.ZERO
+
+	elif character_name == "Bat":
+		spr.sprite_frames = bat_frames
+		spr.scale = Vector2(0.65, 0.65)
+		spr.position = Vector2(0, 0)
+
 	else:
 		spr.sprite_frames = fox_frames
+		spr.scale = Vector2(1.0, 1.0)
+		spr.position = Vector2(0, 20)
 
 	spr.play("default")
 	

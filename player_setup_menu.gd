@@ -38,6 +38,10 @@ var _characters := [
 	{
 		"name": "Fox Guy",
 		"card": preload("res://assets/The Fox CARD.png")
+	},
+	{
+		"name": "Bat",
+		"card": preload("res://assets/The Bat CARD.png")
 	}
 ]
 
