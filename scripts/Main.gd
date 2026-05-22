@@ -40,6 +40,10 @@ var selection_phase_manager: Node
 	get_node_or_null("SelectionLayer/OptionsRow/Option3/Label"),
 ]
 
+const POINTS_TO_WIN := 5
+
+var player_scores := {}
+
 var _grid_size: float = 64.0  # world units; set to your tile size
 var _ghost_raw_pos: Vector2 = Vector2.ZERO
 
@@ -146,6 +150,8 @@ func _ready() -> void:
 
 	player_manager.clear_manual_players(self)
 	player_manager.spawn_players_for_connected_pads(self, get_viewport_rect().size)
+	for dev_id in player_manager.players.keys():
+		player_scores[dev_id] = 0
 	hud_manager.refresh_huds(player_manager.players)
 	stage_builder.make_platform(
 		self,
@@ -224,8 +230,36 @@ func _check_for_phase_transition() -> void:
 		if p != null and not p.is_queued_for_deletion():
 			alive_players.append(p)
 
-	if alive_players.size() <= 1 and alive_players.size() > 0:
+	if alive_players.size() == 1:
+		var winner = alive_players[0]
+
+		if player_scores.has(winner.device_id):
+			player_scores[winner.device_id] += 1
+
+		print(
+			"Player ",
+			winner.player_name,
+			" score: ",
+			player_scores[winner.device_id]
+		)
+
+		if player_scores[winner.device_id] >= POINTS_TO_WIN:
+			_spawn_winner_confetti(winner)
+			_game_over(winner)
+			return
+		
 		_start_selection_phase(alive_players)
+		
+func _game_over(winner) -> void:
+	print("WINNER: ", winner.player_name)
+
+	phase_label.text = winner.player_name + " WINS THE MATCH"
+
+	player_scores.clear()
+
+	await get_tree().create_timer(5.0).timeout
+
+	get_tree().change_scene_to_file("res://scenes/player_setup_menu.tscn")
 
 func _get_last_alive_player() -> Node:
 	# Survivor is whatever is left in _players
@@ -233,7 +267,7 @@ func _get_last_alive_player() -> Node:
 		var p = player_manager.players[dev_id]
 		if p != null and not p.is_queued_for_deletion():
 			return p
-	return 
+	return
 	
 func _update_play_phase(delta: float) -> void:
 	# Right now, we don't need to do anything special here from Main.
@@ -280,3 +314,33 @@ func _end_build_phase() -> void:
 
 	_phase = GamePhase.PLAY
 	_update_phase_label()
+
+func _spawn_winner_confetti(winner: Node) -> void:
+	var confetti := CPUParticles2D.new()
+	confetti.name = "WinnerConfetti"
+	confetti.global_position = winner.global_position
+
+	confetti.amount = 250
+	confetti.lifetime = 2.5
+	confetti.one_shot = true
+	confetti.explosiveness = 0.85
+	confetti.randomness = 0.8
+
+	confetti.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	confetti.emission_sphere_radius = 220.0
+
+	confetti.direction = Vector2(0, -1)
+	confetti.spread = 180.0
+	confetti.gravity = Vector2(0, 900)
+
+	confetti.initial_velocity_min = 250.0
+	confetti.initial_velocity_max = 750.0
+	confetti.scale_amount_min = 4.0
+	confetti.scale_amount_max = 9.0
+
+	add_child(confetti)
+	confetti.emitting = true
+
+	await get_tree().create_timer(3.0).timeout
+	if is_instance_valid(confetti):
+		confetti.queue_free()
