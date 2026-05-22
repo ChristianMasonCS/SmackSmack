@@ -1,13 +1,13 @@
 extends Node2D
 
-const PLAYER_SCENE := preload("res://scenes/Player.tscn")
-const BLOCK_SCENE  := preload("res://scenes/Block.tscn")
-const PIECE_CATALOG_SCRIPT := preload("res://scripts/PieceCatalog.gd")
-const HUD_MANAGER_SCRIPT := preload("res://scripts/HUDManager.gd")
-const PLAYER_MANAGER_SCRIPT := preload("res://scripts/PlayerManager.gd")
-const STAGE_BUILDER_SCRIPT := preload("res://scripts/StageBuilder.gd")
-const BUILD_PHASE_MANAGER_SCRIPT := preload("res://scripts/BuildPhaseManager.gd")
-const SELECTION_PHASE_MANAGER_SCRIPT := preload("res://scripts/SelectionPhaseManager.gd")
+const PLAYER_SCENE := preload("res://scenes/player/Player.tscn")
+const BLOCK_SCENE  := preload("res://scenes/stage/Block.tscn")
+const PIECE_CATALOG_SCRIPT := preload("res://scripts/buildPhase/PieceCatalog.gd")
+const HUD_MANAGER_SCRIPT := preload("res://scripts/HUD/HUDManager.gd")
+const PLAYER_MANAGER_SCRIPT := preload("res://scripts/player/PlayerManager.gd")
+const STAGE_BUILDER_SCRIPT := preload("res://scripts/stage/StageBuilder.gd")
+const BUILD_PHASE_MANAGER_SCRIPT := preload("res://scripts/buildPhase/BuildPhaseManager.gd")
+const SELECTION_PHASE_MANAGER_SCRIPT := preload("res://scripts/UI/SelectionPhaseManager.gd")
 
 @onready var phase_label: Label = $PhaseLabel
 
@@ -81,9 +81,15 @@ func _ready() -> void:
 	add_child(player_manager)
 	player_manager.player_died.connect(_on_player_died)
 	
+	'''
 	stage_builder = STAGE_BUILDER_SCRIPT.new()
 	add_child(stage_builder)
 	stage_builder.setup(_grid_size, _grid_origin)
+	'''
+	
+	var builder = STAGE_BUILDER_SCRIPT.new()
+	var level = builder.build_stage("res://scenes/stage/level_01.tscn")
+	add_child(level)
 	
 	build_phase_manager = BUILD_PHASE_MANAGER_SCRIPT.new()
 	add_child(build_phase_manager)
@@ -109,7 +115,7 @@ func _ready() -> void:
 	)
 	selection_phase_manager.selection_finished.connect(_start_build_phase)
 	
-	var block_icon := preload("res://assets/Building block 1.png")
+	var block_icon := preload("res://assets/stage/Building block 1.png")
 	
 	# --- single + composite block pieces ---
 	piece_catalog.add_piece("Block",          block_icon, BLOCK_SCENE)
@@ -125,20 +131,20 @@ func _ready() -> void:
 
 	piece_catalog.add_piece(
 		"Buzzsaw",
-		preload("res://assets/Saw.png"),
-		preload("res://scenes/buzzsaw.tscn")
+		preload("res://assets/danger/Saw.png"),
+		preload("res://scenes/danger/buzzsaw.tscn")
 	)
 	
 	piece_catalog.add_piece(
 		"Spikes",
-		preload("res://assets/Spikes.png"),
-		preload("res://scenes/spikes.tscn")
+		preload("res://assets/danger/Spikes.png"),
+		preload("res://scenes/danger/spikes.tscn")
 	)
 	
 	piece_catalog.add_piece(
 		"Lazer",
-		preload("res://assets/Lazer.png"),
-		preload("res://scenes/lazer.tscn")
+		preload("res://assets/danger/Lazer.png"),
+		preload("res://scenes/danger/lazer.tscn")
 	)
 
 	if selection_layer:
@@ -147,6 +153,7 @@ func _ready() -> void:
 	player_manager.clear_manual_players(self)
 	player_manager.spawn_players_for_connected_pads(self, get_viewport_rect().size)
 	hud_manager.refresh_huds(player_manager.players)
+	'''
 	stage_builder.make_platform(
 		self,
 		get_viewport_rect().size,
@@ -154,6 +161,7 @@ func _ready() -> void:
 		160.0,
 		64.0
 	)
+	'''
 	_update_phase_label()
 	# optional hotplug support
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)

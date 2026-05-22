@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://vm6xiqvoiax3"]
 
-[ext_resource type="Texture2D" uid="uid://dpca3gto6g7qj" path="res://icon.svg" id="1_s6scd"]
+[ext_resource type="Texture2D" uid="uid://dpca3gto6g7qj" path="res://assets/icon.svg" id="1_s6scd"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ig7tw"]
 
