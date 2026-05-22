@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://578sd6wgdsmo"
-path="res://.godot/imported/smacksmackMENU_play.png-be4f35b3e4ca1e858ddb85b5b05623ca.ctex"
+uid="uid://pw540jcfu50t"
+path="res://.godot/imported/MainMenu_GameMode.png-86a05de65250db7849d790ba6b573cf0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/smacksmackMENU_play.png"
-dest_files=["res://.godot/imported/smacksmackMENU_play.png-be4f35b3e4ca1e858ddb85b5b05623ca.ctex"]
+source_file="res://assets/menu/MainMenu_GameMode.png"
+dest_files=["res://.godot/imported/MainMenu_GameMode.png-86a05de65250db7849d790ba6b573cf0.ctex"]
 
 [params]
 

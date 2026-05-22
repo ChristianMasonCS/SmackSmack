@@ -1,9 +1,63 @@
-[gd_scene format=3 uid="uid://b4xgxi0iuptj0"]
+[gd_scene load_steps=3 format=3 uid="uid://b4xgxi0iuptj0"]
 
-[node name="Control" type="Control"]
+[ext_resource type="Script" uid="uid://7q4dtan0g0cn" path="res://scenes/MainMenu.gd" id="1_2wh52"]
+[ext_resource type="Texture2D" uid="uid://578sd6wgdsmo" path="res://assets/menu/MainMenu_Play.png" id="1_yqorp"]
+
+[node name="MainMenu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_2wh52")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_yqorp")
+expand_mode = 1
+
+[node name="GameModeButton" type="Button" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 722.0
+offset_top = 252.0
+offset_right = 1126.0
+offset_bottom = 331.0
+
+[node name="OptionsButton" type="Button" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 714.0
+offset_top = 335.0
+offset_right = 1104.0
+offset_bottom = 418.0
+
+[node name="HowToPlayButton" type="Button" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 713.0
+offset_top = 415.0
+offset_right = 1102.0
+offset_bottom = 499.0
+
+[node name="PlayButton" type="Button" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 720.0
+offset_top = 170.0
+offset_right = 1136.0
+offset_bottom = 249.0
+
+[node name="QuitButton" type="Button" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 714.0
+offset_top = 504.0
+offset_right = 1097.0
+offset_bottom = 585.0
