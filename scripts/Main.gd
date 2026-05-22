@@ -91,9 +91,11 @@ func _ready() -> void:
 	stage_builder.setup(_grid_size, _grid_origin)
 	'''
 	
-	var builder = STAGE_BUILDER_SCRIPT.new()
-	var level = builder.build_stage("res://scenes/stage/level_01.tscn")
+	stage_builder = STAGE_BUILDER_SCRIPT.new()
+	var level = stage_builder.build_stage("res://scenes/stage/level_01.tscn")
 	add_child(level)
+
+	var spawn_points: Array = level.get_node("SpawnPoints").get_children()
 	
 	build_phase_manager = BUILD_PHASE_MANAGER_SCRIPT.new()
 	add_child(build_phase_manager)
@@ -155,7 +157,11 @@ func _ready() -> void:
 		selection_layer.visible = false
 
 	player_manager.clear_manual_players(self)
-	player_manager.spawn_players_for_connected_pads(self, get_viewport_rect().size)
+	player_manager.spawn_players_for_connected_pads(
+		self,
+		get_viewport_rect().size,
+		spawn_points
+	)
 	for dev_id in player_manager.players.keys():
 		player_scores[dev_id] = 0
 	hud_manager.refresh_huds(player_manager.players)

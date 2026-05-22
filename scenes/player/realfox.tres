@@ -1,0 +1,87 @@
+[gd_resource type="SpriteFrames" load_steps=12 format=3 uid="uid://c24nudjplhgoy"]
+
+[ext_resource type="Texture2D" uid="uid://t3otua4al0eb" path="res://assets/player/The Fox jumping1.png" id="1_jxnyw"]
+[ext_resource type="Texture2D" uid="uid://dyybacdslvl1g" path="res://assets/player/The Fox.png" id="2_upoog"]
+[ext_resource type="Texture2D" uid="uid://c7aasanu3k1m1" path="res://assets/player/The Fox running.png" id="3_q032e"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rphh4"]
+atlas = ExtResource("1_jxnyw")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d08po"]
+atlas = ExtResource("1_jxnyw")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vgfsv"]
+atlas = ExtResource("1_jxnyw")
+region = Rect2(256, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h2eea"]
+atlas = ExtResource("1_jxnyw")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h0qsn"]
+atlas = ExtResource("3_q032e")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3q1iq"]
+atlas = ExtResource("3_q032e")
+region = Rect2(256, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yvgha"]
+atlas = ExtResource("3_q032e")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sqvaq"]
+atlas = ExtResource("3_q032e")
+region = Rect2(768, 0, 256, 256)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rphh4")
+}],
+"loop": true,
+"name": &"air",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_upoog")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d08po")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vgfsv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h2eea")
+}],
+"loop": false,
+"name": &"jump",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h0qsn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3q1iq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yvgha")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sqvaq")
+}],
+"loop": true,
+"name": &"run",
+"speed": 10.0
+}]

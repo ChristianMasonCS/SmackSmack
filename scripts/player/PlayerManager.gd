@@ -6,16 +6,22 @@ var level = level_scene.instantiate()
 
 var players := {}
 
+var saved_spawn_points: Array = []
+
 signal player_died(device_id: int)
+
 
 func clear_manual_players(parent: Node) -> void:
 	for child in parent.get_children():
 		if child is CharacterBody2D and child.name.to_lower().contains("player"):
 			child.queue_free()
 
-func spawn_players_for_connected_pads(parent: Node, viewport_size: Vector2) -> void:
+func spawn_players_for_connected_pads(parent: Node, viewport_size: Vector2, spawn_points: Array = []) -> void:
+	if not spawn_points.is_empty():
+		saved_spawn_points = spawn_points
+	
 	if GameData.selected_players.size() > 0:
-		spawn_players_from_character_select(parent, viewport_size)
+		spawn_players_from_character_select(parent, spawn_points)
 		return
 
 	var pads := Input.get_connected_joypads()
@@ -57,11 +63,9 @@ func spawn_players_for_connected_pads(parent: Node, viewport_size: Vector2) -> v
 		if p.has_signal("died"):
 			p.died.connect(_on_player_died.bind(0))
 
-func spawn_players_from_character_select(parent: Node, viewport_size: Vector2) -> void:
+func spawn_players_from_character_select(parent: Node, spawn_points: Array) -> void:
 	print("Spawning from character select: ", GameData.selected_players)
 
-	var center := viewport_size * 0.5
-	var spacing := 120.0
 	var total := GameData.selected_players.size()
 
 	for i in range(total):
@@ -75,9 +79,10 @@ func spawn_players_from_character_select(parent: Node, viewport_size: Vector2) -
 		if data.has("character_name"):
 			p.character_name = str(data["character_name"])
 			
-		var spawn = level.get_node("spawnPoints/spawn1")
-		
-		p.global_position = spawn.global_position
+		if i < spawn_points.size():
+			p.global_position = spawn_points[i].global_position
+		else:
+			p.global_position = Vector2(300 + i * 120, 200)
 		p.z_index = 10
 		parent.add_child(p)
 
@@ -109,7 +114,7 @@ func reset_players_for_new_round(parent: Node, viewport_size: Vector2) -> void:
 			p.queue_free()
 
 	players.clear()
-	spawn_players_for_connected_pads(parent, viewport_size)
+	spawn_players_for_connected_pads(parent, viewport_size, saved_spawn_points)
 
 func remove_player(device_id: int) -> void:
 	players.erase(device_id)

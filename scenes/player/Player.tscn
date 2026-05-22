@@ -1,7 +1,7 @@
 [gd_scene load_steps=9 format=3 uid="uid://c7mxskbgcenh7"]
 
 [ext_resource type="Script" uid="uid://cdpyp864qhyj1" path="res://scripts/player/player.gd" id="1_p0vlq"]
-[ext_resource type="SpriteFrames" path="res://fox.tres" id="2_mdl7e"]
+[ext_resource type="SpriteFrames" uid="uid://c24nudjplhgoy" path="res://scenes/player/realfox.tres" id="2_c3xxp"]
 [ext_resource type="Texture2D" uid="uid://b54hh34epaq4g" path="res://assets/player/Punch.png" id="3_3li8b"]
 [ext_resource type="SpriteFrames" uid="uid://c7wc71lb4wy2v" path="res://assets/player/smiler.tres" id="3_mdl7e"]
 [ext_resource type="SpriteFrames" uid="uid://8d35ahyy4pib" path="res://assets/player/bat.tres" id="5_qu4a1"]
@@ -18,7 +18,7 @@ radius = 46.76
 collision_layer = 4
 collision_mask = 14
 script = ExtResource("1_p0vlq")
-fox_frames = ExtResource("2_mdl7e")
+fox_frames = ExtResource("2_c3xxp")
 smiler_frames = ExtResource("3_mdl7e")
 bat_frames = ExtResource("5_qu4a1")
 hammy_frames = ExtResource("6_70d11")
