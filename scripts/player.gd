@@ -5,6 +5,7 @@ class_name Player
 @export var fox_frames: SpriteFrames
 @export var smiler_frames: SpriteFrames
 @export var bat_frames: SpriteFrames
+@export var hammy_frames: SpriteFrames
 
 # Player characteristics
 @export var device_id: int = 0
@@ -169,6 +170,11 @@ func _apply_character_visuals() -> void:
 		spr.sprite_frames = bat_frames
 		spr.scale = Vector2(0.65, 0.65)
 		spr.position = Vector2(0, 0)
+		
+	elif character_name == "Hammy":
+		spr.sprite_frames = hammy_frames
+		spr.scale = Vector2(1.0, 1.0)
+		spr.position = Vector2(0, -30)
 
 	else:
 		spr.sprite_frames = fox_frames
