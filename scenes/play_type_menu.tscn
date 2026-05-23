@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://bi2qku874tp2u"]
 
-[ext_resource type="Script" uid="uid://g1gwlpe2bg17" path="res://scripts/player/play_type_menu.gd" id="1_1duj1"]
+[ext_resource type="Script" uid="uid://g1gwlpe2bg17" path="res://scripts/play_type_menu.gd" id="1_1duj1"]
 [ext_resource type="Texture2D" uid="uid://b5qa44l503bnc" path="res://assets/menu/GameSelect_local.png" id="2_5p0k3"]
 
 [node name="PlayTypeMenu" type="Control"]

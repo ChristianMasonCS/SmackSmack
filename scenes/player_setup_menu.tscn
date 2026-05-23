@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://c2b3isdvkpgvv"]
+[gd_scene load_steps=3 format=3 uid="uid://c2b3isdvkpgvv"]
 
 [ext_resource type="Script" uid="uid://b2d73drdpppia" path="res://scripts/UI/player_setup_menu.gd" id="1_fbqab"]
+[ext_resource type="Texture2D" uid="uid://0hykbk3ps4p5" path="res://assets/menu/CharacterSelection_overlay5.png" id="2_4qlee"]
 
 [node name="PlayerSetupMenu" type="Control"]
 layout_mode = 3
@@ -33,3 +34,12 @@ layout_mode = 2
 
 [node name="MessageLabel" type="Label" parent="MarginContainer/RootVBox/MessagePanel"]
 layout_mode = 2
+
+[node name="Overlay" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_4qlee")
