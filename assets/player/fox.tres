@@ -1,39 +1,27 @@
-[gd_resource type="SpriteFrames" load_steps=12 format=3 uid="uid://dy4me10i7iqv4"]
-
-[ext_resource type="Texture2D" path="res://assets/The Fox jumping1.png" id="1_iodaj"]
-[ext_resource type="Texture2D" path="res://assets/The Fox.png" id="2_qccb5"]
-[ext_resource type="Texture2D" path="res://assets/The Fox running.png" id="3_3pklx"]
+[gd_resource type="SpriteFrames" load_steps=9 format=3 uid="uid://dy4me10i7iqv4"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bruh7"]
-atlas = ExtResource("1_iodaj")
 region = Rect2(512, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6eyey"]
-atlas = ExtResource("1_iodaj")
 region = Rect2(0, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d3wef"]
-atlas = ExtResource("1_iodaj")
 region = Rect2(256, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_o4126"]
-atlas = ExtResource("1_iodaj")
 region = Rect2(512, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qu4a1"]
-atlas = ExtResource("3_3pklx")
 region = Rect2(0, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_70d11"]
-atlas = ExtResource("3_3pklx")
 region = Rect2(256, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cw2d6"]
-atlas = ExtResource("3_3pklx")
 region = Rect2(512, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_khinc"]
-atlas = ExtResource("3_3pklx")
 region = Rect2(768, 0, 256, 256)
 
 [resource]
@@ -48,7 +36,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_qccb5")
+"texture": null
 }],
 "loop": true,
 "name": &"default",

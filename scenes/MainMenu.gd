@@ -56,7 +56,7 @@ func _activate_selection() -> void:
 
 		0: # PLAY
 			get_tree().change_scene_to_file(
-				"res://scenes/player_setup_menu.tscn"
+				("res://scenes/play_type_menu.tscn")
 			)
 
 		1: # GAME MODE
