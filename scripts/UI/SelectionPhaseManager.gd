@@ -12,7 +12,10 @@ var player_manager: Node = null
 
 var selection_layer: CanvasLayer = null
 var option_images: Array = []
-var option_labels: Array = []
+
+const BLOCK_TEXT_SCENE := preload("res://scenes/BlockText.tscn")
+
+var picking_banner: Control = null
 
 var selector_textures := {
 	"The Bat": preload("res://assets/selectors/selector_bat.png"),
@@ -20,6 +23,7 @@ var selector_textures := {
 	"The Fox": preload("res://assets/selectors/selector_fox.png"),
 	"Hammy": preload("res://assets/selectors/selector_hammy.png"),
 }
+
 var selector_nodes: Dictionary = {}
 var active_entry_index := 0
 var selection_confirm_prev: Dictionary = {}
@@ -32,18 +36,49 @@ func setup(
 	new_player_manager: Node,
 	new_stage_builder: Node,
 	new_selection_layer: CanvasLayer,
-	new_option_images: Array,
-	new_option_labels: Array
+	new_option_images: Array
 ) -> void:
 	piece_catalog = new_piece_catalog
 	player_manager = new_player_manager
 	stage_builder = new_stage_builder
 	selection_layer = new_selection_layer
 	option_images = new_option_images
-	option_labels = new_option_labels
 	
 func remember_player_character(device_id: int, character_name: String) -> void:
 	remembered_character_by_device[device_id] = character_name
+	
+func get_player_name_for_device(device_id: int) -> String:
+	for data in GameData.selected_players:
+		if int(data.get("device_id", -999)) == device_id:
+			return str(data.get("name", "PLAYER"))
+
+	return "PLAYER"
+	
+func update_picking_banner() -> void:
+	if selection_layer == null:
+		return
+
+	if picking_banner == null:
+		picking_banner = BLOCK_TEXT_SCENE.instantiate()
+		picking_banner.name = "PickingBanner"
+		selection_layer.add_child(picking_banner)
+
+	if active_entry_index >= selection_entries.size():
+		picking_banner.visible = false
+		return
+
+	var entry = selection_entries[active_entry_index]
+	var player_name := str(entry.get("name", "PLAYER"))
+
+	picking_banner.visible = true
+	picking_banner.set_text("%s   IS   PICKING" % player_name, Vector2(42, 42))
+	if picking_banner.has_method("set_text_color"):
+		picking_banner.set_text_color(Color(0.05, 0.08, 0.22))
+
+	var vp := selection_layer.get_viewport().get_visible_rect().size
+
+	picking_banner.position = Vector2(vp.x * 0.30, vp.y * 0.06)
+	picking_banner.size = Vector2(vp.x * 0.40, vp.y * 0.08)
 	
 func update_selectors() -> void:
 	for node in selector_nodes.values():
@@ -84,8 +119,6 @@ func refresh_selection_ui() -> void:
 		for i in range(option_images.size()):
 			if option_images[i]:
 				option_images[i].visible = false
-			if option_labels[i]:
-				option_labels[i].visible = false
 		return
 
 	var highlight_index := 0
@@ -96,7 +129,6 @@ func refresh_selection_ui() -> void:
 
 	for i in range(option_images.size()):
 		var img = option_images[i]
-		var lbl = option_labels[i]
 
 		if i < piece_catalog._round_piece_offers.size():
 			var offer: Dictionary = piece_catalog._round_piece_offers[i]
@@ -123,22 +155,16 @@ func refresh_selection_ui() -> void:
 					img.scale = Vector2(1.0, 1.0)
 					img.modulate = Color(0.35, 0.35, 0.35, 1.0)
 
-			if lbl:
-				lbl.visible = true
-				lbl.text = piece_name
 		else:
 			if img:
 				img.visible = false
-			if lbl:
-				lbl.visible = false
 
 	position_options_resolution_independent()
 	update_selectors()
+	update_picking_banner()
 	
 func start_selection_phase(player_character_by_device: Dictionary) -> void:
-	position_options_resolution_independent()
 	if piece_catalog._pieces.is_empty():
-		print("--- SELECTION PHASE SKIPPED: no pieces defined yet ---")
 		return
 
 	selection_entries.clear()
@@ -146,24 +172,30 @@ func start_selection_phase(player_character_by_device: Dictionary) -> void:
 	selection_confirm_prev.clear()
 	active_entry_index = 0
 
-	print("--- SELECTION PHASE ---")
 	piece_catalog.build_round_piece_offers(stage_builder)
-
 	player_manager.set_players_visible_and_active(false)
 
+	# Make the layer active BEFORE positioning.
 	if selection_layer:
-		selection_layer.visible = false
+		selection_layer.visible = true
+
+	# Hide the actual items so the player does not see the bad first layout.
+	for img in option_images:
+		if img:
+			img.visible = false
 
 	for dev_id in player_character_by_device.keys():
+		var p = player_manager.players.get(dev_id, null)
+		var player_name := get_player_name_for_device(dev_id)
+
 		selection_entries.append({
-			"player": player_manager.players.get(dev_id, null),
+			"player": p,
 			"device_id": dev_id,
 			"character_name": player_character_by_device[dev_id],
+			"name": player_name,
 			"selected_index": 0,
 			"locked": false
 		})
-	position_options_resolution_independent()
-	refresh_selection_ui()
 
 	await get_tree().process_frame
 
@@ -172,10 +204,8 @@ func start_selection_phase(player_character_by_device: Dictionary) -> void:
 
 	await get_tree().process_frame
 
+	position_options_resolution_independent()
 	refresh_selection_ui()
-
-	if selection_layer:
-		selection_layer.visible = true
 		
 func update_selection_phase(delta: float) -> void:
 	if selection_entries.is_empty():
@@ -194,6 +224,8 @@ func update_selection_phase(delta: float) -> void:
 
 	var left := Input.get_joy_axis(dev_id, JOY_AXIS_LEFT_X) < -0.5
 	var right := Input.get_joy_axis(dev_id, JOY_AXIS_LEFT_X) > 0.5
+	var up := Input.get_joy_axis(dev_id, JOY_AXIS_LEFT_Y) < -0.5
+	var down := Input.get_joy_axis(dev_id, JOY_AXIS_LEFT_Y) > 0.5
 	var confirm_now := Input.is_joy_button_pressed(dev_id, JOY_BUTTON_A)
 	var confirm_prev: bool = selection_confirm_prev.get(dev_id, false)
 	var confirm := confirm_now and not confirm_prev
@@ -203,11 +235,22 @@ func update_selection_phase(delta: float) -> void:
 
 	if selection_repeat_timer == 0.0:
 		if left:
-			entry["selected_index"] = (entry["selected_index"] - 1 + slots_count) % slots_count
+			entry["selected_index"] = move_selection_grid(entry["selected_index"], Vector2i(-1, 0), slots_count)
 			selection_repeat_timer = selection_repeat_delay
 			refresh_selection_ui()
+
 		elif right:
-			entry["selected_index"] = (entry["selected_index"] + 1) % slots_count
+			entry["selected_index"] = move_selection_grid(entry["selected_index"], Vector2i(1, 0), slots_count)
+			selection_repeat_timer = selection_repeat_delay
+			refresh_selection_ui()
+
+		elif up:
+			entry["selected_index"] = move_selection_grid(entry["selected_index"], Vector2i(0, -1), slots_count)
+			selection_repeat_timer = selection_repeat_delay
+			refresh_selection_ui()
+
+		elif down:
+			entry["selected_index"] = move_selection_grid(entry["selected_index"], Vector2i(0, 1), slots_count)
 			selection_repeat_timer = selection_repeat_delay
 			refresh_selection_ui()
 
@@ -280,3 +323,20 @@ func build_block_preview(preview_root: Node, offer: Dictionary) -> void:
 		spr.modulate = Color.WHITE
 
 		preview_root.add_child(spr)
+		
+func move_selection_grid(current_index: int, direction: Vector2i, slots_count: int) -> int:
+	var columns := 2
+	var rows := int(ceil(float(slots_count) / float(columns)))
+
+	var col := current_index % columns
+	var row := current_index / columns
+
+	col = wrapi(col + direction.x, 0, columns)
+	row = wrapi(row + direction.y, 0, rows)
+
+	var new_index := row * columns + col
+
+	if new_index >= slots_count:
+		return current_index
+
+	return new_index

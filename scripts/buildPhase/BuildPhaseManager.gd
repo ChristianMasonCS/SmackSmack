@@ -5,6 +5,11 @@ signal piece_placed(piece_name: String, pos: Vector2, rot: float)
 
 const BLOCK_SCENE := preload("res://scenes/stage/Block.tscn")
 
+const BLOCK_TEXT_SCENE := preload("res://scenes/BlockText.tscn")
+var banner_layer: CanvasLayer = null
+
+var building_banner: Control = null
+
 var piece_catalog: Node = null
 var stage_builder: Node = null
 var player_manager: Node = null
@@ -35,6 +40,34 @@ func set_dependencies(
 	player_manager = new_player_manager
 	hud_manager = new_hud_manager
 	main_camera = new_main_camera
+	
+func update_building_banner(device_id: int) -> void:
+	if banner_layer == null:
+		return
+
+	if building_banner == null:
+		building_banner = BLOCK_TEXT_SCENE.instantiate()
+		building_banner.name = "BuildingBanner"
+		banner_layer.add_child(building_banner)
+
+	var player_name := get_player_name_for_device(device_id)
+
+	building_banner.visible = true
+	building_banner.set_text("%s   IS   BUILDING" % player_name, Vector2(42, 42))
+
+	if building_banner.has_method("set_text_color"):
+		building_banner.set_text_color(Color(0.05, 0.08, 0.22))
+
+	var vp := banner_layer.get_viewport().get_visible_rect().size
+	building_banner.position = Vector2(vp.x * 0.10, vp.y * 0.06)
+	building_banner.size = Vector2(vp.x * 0.80, vp.y * 0.08)
+	
+func get_player_name_for_device(device_id: int) -> String:
+	for data in GameData.selected_players:
+		if int(data.get("device_id", -999)) == device_id:
+			return str(data.get("name", "PLAYER"))
+
+	return "PLAYER"
 
 func spawn_ghost_for_current_build(parent: Node, viewport_size: Vector2) -> void:
 	if _current_ghost and is_instance_valid(_current_ghost):
@@ -148,6 +181,11 @@ func update_build_phase(parent: Node, viewport_size: Vector2, delta: float) -> v
 
 		_current_build_index += 1
 		spawn_ghost_for_current_build(parent, viewport_size)
+		if _current_build_index < _pending_builds.size():
+			update_building_banner(int(_pending_builds[_current_build_index]["device_id"]))
+		else:
+			if building_banner:
+				building_banner.visible = false
 		
 func end_build_phase(parent: Node, selection_entries: Array, viewport_size: Vector2) -> void:
 
@@ -177,9 +215,12 @@ func start_build_phase(
 	viewport_size: Vector2
 ) -> void:
 	print("--- BUILD PHASE ---")
+	banner_layer = selection_layer
+	if banner_layer:
+		banner_layer.visible = true
 
-	if selection_layer:
-		selection_layer.visible = false
+		if selection_layer:
+			selection_layer.visible = false
 
 	if main_camera:
 		var center := viewport_size * 0.5
@@ -201,6 +242,9 @@ func start_build_phase(
 			"offer": offer,
 			"placed": false
 		})
+	
+	if not _pending_builds.is_empty():
+		update_building_banner(int(_pending_builds[_current_build_index]["device_id"]))
 
 	player_manager.set_players_visible_and_active(false)
 

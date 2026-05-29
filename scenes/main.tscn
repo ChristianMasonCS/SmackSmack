@@ -7,7 +7,6 @@
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_tbgi4")
-_grid_origin = null
 
 [node name="SelectionLayer" type="CanvasLayer" parent="."]
 

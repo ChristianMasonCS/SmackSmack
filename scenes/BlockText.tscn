@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3 uid="uid://eok7xtgkgdkw"]
+
+[ext_resource type="Script" uid="uid://02hg1aa341q5" path="res://scenes/block_text.gd" id="1_isppu"]
+
+[node name="BlockText" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_isppu")
+
+[node name="LetterRow" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0

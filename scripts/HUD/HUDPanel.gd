@@ -13,8 +13,10 @@ const FRAMES := [
 	preload("res://assets/HUD/pressureBar/Pressure8.png"),
 ]
 
+const BLOCK_TEXT_SCENE := preload("res://scenes/BlockText.tscn")
+
 var _gauge: TextureRect = null
-var _name: Label = null
+var _name: Control = null
 var _slot_index := 0
 var _level_idx := 0		# 0..FRAMES.size()-1
 var _player: Node = null
@@ -29,13 +31,13 @@ func _ready() -> void:
 		_gauge.name = "Gauge"
 		add_child(_gauge)
 
-	_name = get_node_or_null("Name") as Label
+	_name = get_node_or_null("Name") as Control
 	if _name == null:
-		_name = Label.new()
+		_name = BLOCK_TEXT_SCENE.instantiate()
 		_name.name = "Name"
-		_name.text = "Player"
 		add_child(_name)
-
+		
+	_apply_name_color()
 	_layout_nodes()
 	_apply_frame()
 
@@ -59,8 +61,6 @@ func _layout_nodes() -> void:
 	var name_h := 28
 	_name.size_flags_horizontal = Control.SIZE_FILL
 	_name.size_flags_vertical = Control.SIZE_FILL
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name.anchor_left = 0.0
 	_name.anchor_right = 1.0
 	_name.anchor_top = 1.0
@@ -72,11 +72,30 @@ func _layout_nodes() -> void:
 
 # ---------------- PUBLIC API ----------------
 func set_player_name(n: String) -> void:
-	if _name: _name.text = n
+	if _name and _name.has_method("set_text"):
+		var letter_h := size.y * 0.24
+		_name.set_text(n, Vector2(letter_h, letter_h))
 
 func set_slot(slot_index: int) -> void:
 	_slot_index = slot_index
+	_apply_name_color()
 	_on_viewport_resized()
+	
+func _apply_name_color() -> void:
+	if _name == null:
+		return
+
+	if not _name.has_method("set_text_color"):
+		return
+
+	var colors := [
+		Color.RED,
+		Color.BLUE,
+		Color.GREEN,
+		Color.PURPLE
+	]
+
+	_name.set_text_color(colors[_slot_index])
 
 # Set directly by frame index (0..8)
 func set_level_idx(idx: int) -> void:
@@ -99,13 +118,15 @@ func attach_player(player: Node) -> void:
 	if _player == null:
 		return
 
-	# Try to pull an initial value from either key (both are optional).
+	var player_name = _player.get("player_name")
+	if player_name != null and str(player_name) != "":
+		set_player_name(str(player_name))
+
 	var v = _player.get("pressure_level")
 	if v == null:
 		v = _player.get("pressure_frac")
 	_update_from_any(v)
 
-	# Connect to updates if the signal exists.
 	if _player.has_signal("pressure_changed"):
 		if not _player.pressure_changed.is_connected(_on_pressure_changed):
 			_player.pressure_changed.connect(_on_pressure_changed)
@@ -135,24 +156,23 @@ func _apply_frame() -> void:
 	_gauge.texture = FRAMES[_level_idx]
 
 func _on_viewport_resized() -> void:
-	# container parents: let them size us; else manual 4-up
-	if get_parent() is HBoxContainer or get_parent() is VBoxContainer:
-#		anchors_preset = PRESET_TOP_WIDE
-		size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		size_flags_stretch_ratio = 1.0
-	else:
-		var vp := get_viewport_rect().size
-		var pad := 8.0
-		var bar_h = max(custom_minimum_size.y, 220.0)
-		var col_w := vp.x / 4.0
+	var vp := get_viewport_rect().size
 
-		anchors_preset = PRESET_TOP_LEFT
-		anchor_left = 0.0
-		anchor_top = 0.0
-		anchor_right = 0.0
-		anchor_bottom = 0.0
+	var hud_top_margin := vp.y * 0.015
+	var hud_side_pad := vp.x * 0.005
+	var slot_w := vp.x * 0.25
+	var panel_h := vp.y * 0.12
 
-		position = Vector2(_slot_index * col_w + pad, 10.0)
-		size = Vector2(col_w - pad * 2.0, bar_h)
+	position = Vector2(
+		float(_slot_index) * slot_w + hud_side_pad,
+		hud_top_margin
+	)
+
+	size = Vector2(
+		slot_w - hud_side_pad * 2.0,
+		panel_h
+	)
+
+	custom_minimum_size = size
 
 	_layout_nodes()

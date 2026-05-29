@@ -96,6 +96,12 @@ func handle_joy_connection_changed(parent: Node, device: int, connected: bool, v
 		if not players.has(device):
 			var p := PLAYER_SCENE.instantiate()
 			p.device_id = device
+
+			var data := get_player_data_for_device(device)
+			if not data.is_empty():
+				p.player_name = str(data.get("name", "Player"))
+				p.character_name = str(data.get("character_name", ""))
+
 			p.position = viewport_size * 0.5
 			p.z_index = 10
 			parent.add_child(p)
@@ -130,3 +136,10 @@ func _on_player_died(device_id: int) -> void:
 	print("Player with device_id ", device_id, " died")
 	remove_player(device_id)
 	player_died.emit(device_id)
+	
+func get_player_data_for_device(device_id: int) -> Dictionary:
+	for data in GameData.selected_players:
+		if int(data.get("device_id", -999)) == device_id:
+			return data
+
+	return {}

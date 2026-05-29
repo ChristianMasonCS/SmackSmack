@@ -119,8 +119,7 @@ func _ready() -> void:
 		player_manager,
 		stage_builder,
 		selection_layer,
-		option_images,
-		option_labels
+		option_images
 	)
 	selection_phase_manager.selection_finished.connect(_start_build_phase)
 	
