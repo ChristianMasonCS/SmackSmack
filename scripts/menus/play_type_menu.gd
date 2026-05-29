@@ -35,7 +35,7 @@ func _update_menu() -> void:
 func _activate_selection() -> void:
 	match selected_index:
 		0:
-			get_tree().change_scene_to_file("res://scenes/player_setup_menu.tscn")
+			get_tree().change_scene_to_file("res://scenes/menus/player_setup_menu.tscn")
 
 		1:
 			print("Online Play not implemented yet")

@@ -27,10 +27,10 @@ var selection_phase_manager: Node
 @onready var selection_layer: CanvasLayer = $SelectionLayer
 
 @onready var option_images: Array = [
-	get_node_or_null("SelectionLayer/OptionsRow/Option0/TextureRect"),
-	get_node_or_null("SelectionLayer/OptionsRow/Option1/TextureRect"),
-	get_node_or_null("SelectionLayer/OptionsRow/Option2/TextureRect"),
-	get_node_or_null("SelectionLayer/OptionsRow/Option3/TextureRect"),
+	get_node_or_null("SelectionLayer/OptionsRow/Option0/PreviewRoot"),
+	get_node_or_null("SelectionLayer/OptionsRow/Option1/PreviewRoot"),
+	get_node_or_null("SelectionLayer/OptionsRow/Option2/PreviewRoot"),
+	get_node_or_null("SelectionLayer/OptionsRow/Option3/PreviewRoot"),
 ]
 
 @onready var option_labels: Array = [
@@ -61,6 +61,8 @@ var _selection_repeat_delay := 0.18  # seconds between moves
 var _selection_repeat_timer := 0.0
 
 @export var _grid_origin := Vector2.ZERO
+
+var player_character_by_device: Dictionary = {}
 
 
 func _ensure_hud_layer() -> void:
@@ -115,6 +117,7 @@ func _ready() -> void:
 	selection_phase_manager.setup(
 		piece_catalog,
 		player_manager,
+		stage_builder,
 		selection_layer,
 		option_images,
 		option_labels
@@ -162,18 +165,16 @@ func _ready() -> void:
 		get_viewport_rect().size,
 		spawn_points
 	)
+	
+	player_character_by_device.clear()
+	for dev_id in player_manager.players.keys():
+		var p = player_manager.players[dev_id]
+		player_character_by_device[dev_id] = p.character_name
+	
 	for dev_id in player_manager.players.keys():
 		player_scores[dev_id] = 0
 	hud_manager.refresh_huds(player_manager.players)
-	'''
-	stage_builder.make_platform(
-		self,
-		get_viewport_rect().size,
-		get_viewport_rect().size.y - 96.0,
-		160.0,
-		64.0
-	)
-	'''
+	
 	_update_phase_label()
 	# optional hotplug support
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
@@ -231,6 +232,11 @@ func _update_phase_label() -> void:
 			phase_label.text = "BUILD PHASE"
 
 func _on_player_died(device_id: int) -> void:
+	var dead_player = player_manager.players.get(device_id, null)
+
+	if dead_player != null:
+		player_character_by_device[device_id] = dead_player.character_name
+
 	player_manager.remove_player(device_id)
 	_check_for_phase_transition()
 
@@ -273,7 +279,7 @@ func _game_over(winner) -> void:
 
 	await get_tree().create_timer(5.0).timeout
 
-	get_tree().change_scene_to_file("res://scenes/player_setup_menu.tscn")
+	get_tree().change_scene_to_file("res://scenes/menus/player_setup_menu.tscn")
 
 func _get_last_alive_player() -> Node:
 	# Survivor is whatever is left in _players
@@ -289,6 +295,9 @@ func _update_play_phase(delta: float) -> void:
 	pass
 
 func _start_selection_phase(alive_players: Array) -> void:
+	if hud_layer:
+		hud_layer.visible = false
+	
 	if piece_catalog._pieces.is_empty():
 		_phase = GamePhase.PLAY
 		_update_phase_label()
@@ -302,7 +311,7 @@ func _start_selection_phase(alive_players: Array) -> void:
 		main_camera.set_fixed_mode(center, Vector2(0.6, 0.6))
 
 	build_phase_manager._pending_builds.clear()
-	selection_phase_manager.start_selection_phase()
+	selection_phase_manager.start_selection_phase(player_character_by_device)
 	
 func _update_selection_phase(delta: float) -> void:
 	selection_phase_manager.update_selection_phase(delta)
@@ -320,6 +329,9 @@ func _start_build_phase() -> void:
 
 
 func _end_build_phase() -> void:
+	if hud_layer:
+		hud_layer.visible = true
+		
 	build_phase_manager.end_build_phase(
 		self,
 		selection_phase_manager.selection_entries,

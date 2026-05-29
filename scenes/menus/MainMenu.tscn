@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://b4xgxi0iuptj0"]
 
-[ext_resource type="Script" uid="uid://7q4dtan0g0cn" path="res://scripts/MainMenu.gd" id="1_2wh52"]
+[ext_resource type="Script" uid="uid://7q4dtan0g0cn" path="res://scripts/menus/MainMenu.gd" id="1_2wh52"]
 [ext_resource type="Texture2D" uid="uid://578sd6wgdsmo" path="res://assets/menu/MainMenu_Play.png" id="1_yqorp"]
 
 [node name="MainMenu" type="Control"]

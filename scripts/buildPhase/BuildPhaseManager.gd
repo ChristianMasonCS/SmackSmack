@@ -47,25 +47,35 @@ func spawn_ghost_for_current_build(parent: Node, viewport_size: Vector2) -> void
 
 	var build_entry = _pending_builds[_current_build_index]
 	var piece_name: String = build_entry["piece_name"]
+	var offer: Dictionary = build_entry["offer"]
 
 	var ghost: Node2D
 
 	if piece_name.begins_with("Block"):
-		var pattern: Array[Vector2] = piece_catalog._get_block_pattern(piece_name)
+		var pattern: Array = offer["pattern"]
+		var textures: Array = offer["textures"]
 
 		ghost = Node2D.new()
 		ghost.name = piece_name + "_Ghost"
 
-		for off in pattern:
+		for i in range(pattern.size()):
+			var off = pattern[i]
+
 			var b := BLOCK_SCENE.instantiate()
+
+			var sprite := b.get_node_or_null("Sprite2D")
+			if sprite and i < textures.size():
+				sprite.texture = textures[i]
+
 			b.position = off
 			b.modulate = Color(1, 1, 1, 0.6)
+
 			_disable_collisions_recursive(b)
 			ghost.add_child(b)
 	else:
 		var piece_scene: PackedScene = piece_catalog._piece_scenes.get(piece_name, BLOCK_SCENE)
 		ghost = piece_scene.instantiate()
-		ghost.modulate = Color(1, 1, 1, 0.6)
+		ghost.modulate = Color(1, 1, 1, 1)
 		_disable_collisions_recursive(ghost)
 
 	parent.add_child(ghost)
@@ -128,7 +138,7 @@ func update_build_phase(parent: Node, viewport_size: Vector2, delta: float) -> v
 	_build_button_prev[dev_id] = now_down
 
 	if just_pressed:
-		place_piece(parent, piece_name, _current_ghost.position, _current_ghost.rotation)
+		place_piece(parent, piece_name, _current_ghost.position, _current_ghost.rotation, build_entry["offer"])
 
 		build_entry["placed"] = true
 		print("Placed ", piece_name, " for device ", dev_id, " at ", _current_ghost.position)
@@ -183,12 +193,12 @@ func start_build_phase(
 		if slot_index < 0 or slot_index >= piece_catalog._round_piece_indices.size():
 			continue
 
-		var piece_index: int = piece_catalog._round_piece_indices[slot_index]
-		var piece_name: String = piece_catalog._pieces[piece_index]
+		var offer: Dictionary = entry["offer"]
 
 		_pending_builds.append({
 			"device_id": entry["device_id"],
-			"piece_name": piece_name,
+			"piece_name": offer["piece_name"],
+			"offer": offer,
 			"placed": false
 		})
 
@@ -209,10 +219,9 @@ func _disable_collisions_recursive(node: Node) -> void:
 	for child in node.get_children():
 		_disable_collisions_recursive(child)
 		
-func place_piece(parent: Node, piece_name: String, pos: Vector2, rot: float = 0.0) -> void:
+func place_piece(parent: Node, piece_name: String, pos: Vector2, rot: float = 0.0, offer: Dictionary = {}) -> void:
 	if piece_name.begins_with("Block"):
-		var pattern: Array[Vector2] = piece_catalog._get_block_pattern(piece_name)
-		stage_builder.place_block_pattern(parent, pos, rot, pattern)
+		stage_builder.place_block_pattern(parent, pos, rot, offer["pattern"], offer["textures"])
 		return
 
 	var piece_scene: PackedScene = piece_catalog._piece_scenes.get(piece_name, BLOCK_SCENE)

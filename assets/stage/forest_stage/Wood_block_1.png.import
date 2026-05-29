@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2ladbchjn7wh"
-path="res://.godot/imported/CharacterSelection_overlay3.png-c112f0dba4531ade45d4f3b4c916e98c.ctex"
+uid="uid://2fwdslv0gwy6"
+path="res://.godot/imported/Wood_block_1.png-4623cecf476bc607e194c2fc1654e7c3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/menu/CharacterSelection_overlay3.png"
-dest_files=["res://.godot/imported/CharacterSelection_overlay3.png-c112f0dba4531ade45d4f3b4c916e98c.ctex"]
+source_file="res://assets/stage/forest_stage/Wood_block_1.png"
+dest_files=["res://.godot/imported/Wood_block_1.png-4623cecf476bc607e194c2fc1654e7c3.ctex"]
 
 [params]
 

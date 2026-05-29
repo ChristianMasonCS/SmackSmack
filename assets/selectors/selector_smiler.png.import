@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmwd45p3j4wor"
-path="res://.godot/imported/CharacterSelection_overlay4.png-f5fd07c92f34da9fc7b627745d7f6cd7.ctex"
+uid="uid://hho2ignpette"
+path="res://.godot/imported/selector_smiler.png-3da21dffdce07d0e263ca44cc3b3557c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/menu/CharacterSelection_overlay4.png"
-dest_files=["res://.godot/imported/CharacterSelection_overlay4.png-f5fd07c92f34da9fc7b627745d7f6cd7.ctex"]
+source_file="res://assets/selectors/selector_smiler.png"
+dest_files=["res://.godot/imported/selector_smiler.png-3da21dffdce07d0e263ca44cc3b3557c.ctex"]
 
 [params]
 

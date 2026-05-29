@@ -8,7 +8,7 @@ func _ready() -> void:
 	if spr.texture == null:
 		spr.texture = load("res://icon.svg")
 	# Make sure it's not invisible by alpha/visibility
-	spr.modulate = Color(0.2, 0.9, 1.0, 1.0)
+	spr.modulate = Color.WHITE
 	spr.visible = true
 
 	# Match sprite scale to the rectangle collider size

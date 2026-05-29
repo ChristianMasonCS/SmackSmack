@@ -6,6 +6,33 @@ var _pieces: Array = []
 var _piece_textures: Array = []
 var _piece_scenes: Dictionary = {}  # "Buzzsaw" -> PackedScene
 var _round_piece_indices: Array = []   # e.g. [0, 3, 5, 7]
+var _round_piece_offers: Array = []
+
+
+func build_round_piece_offers(stage_builder: Node, max_count: int = 4) -> void:
+	_pick_random_pieces_for_round(max_count)
+	_round_piece_offers.clear()
+
+	for piece_index in _round_piece_indices:
+		var piece_name: String = _pieces[piece_index]
+
+		var offer := {
+			"piece_index": piece_index,
+			"piece_name": piece_name,
+			"scene": _piece_scenes[piece_name],
+			"icon": _piece_textures[piece_index],
+			"pattern": [],
+			"textures": []
+		}
+
+		if piece_name.begins_with("Block"):
+			var pattern: Array[Vector2] = _get_block_pattern(piece_name)
+			offer["pattern"] = pattern
+
+			for i in range(pattern.size()):
+				offer["textures"].append(stage_builder.wood_textures.pick_random())
+
+		_round_piece_offers.append(offer)
 
 
 func add_piece(name: String, icon: Texture2D, scene: PackedScene) -> void:

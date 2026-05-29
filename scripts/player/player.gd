@@ -1,7 +1,7 @@
 extends CharacterBody2D
 class_name Player
 
-@export var character_name: String = "Fox Guy"
+@export var character_name: String = "The Fox"
 @export var fox_frames: SpriteFrames
 @export var smiler_frames: SpriteFrames
 @export var bat_frames: SpriteFrames
@@ -161,12 +161,12 @@ func _ready() -> void:
 	punch_area.monitoring = false
 	
 func _apply_character_visuals() -> void:
-	if character_name == "Orb":
+	if character_name == "The Smiler":
 		spr.sprite_frames = smiler_frames
 		spr.scale = Vector2(1.0, 1.0)
 		spr.position = Vector2.ZERO
 
-	elif character_name == "Bat":
+	elif character_name == "The Bat":
 		spr.sprite_frames = bat_frames
 		spr.scale = Vector2(0.65, 0.65)
 		spr.position = Vector2(0, 0)

@@ -32,15 +32,15 @@ const KEYBOARD_COLUMNS := 7
 
 var _characters := [
 	{
-		"name": "Orb",
+		"name": "The Smiler",
 		"card": preload("res://assets/UI/The smiler CARD.png")
 	},
 	{
-		"name": "Fox Guy",
+		"name": "The Fox",
 		"card": preload("res://assets/UI/The Fox CARD.png")
 	},
 	{
-		"name": "Bat",
+		"name": "The Bat",
 		"card": preload("res://assets/UI/The Bat CARD.png")
 	},
 	{

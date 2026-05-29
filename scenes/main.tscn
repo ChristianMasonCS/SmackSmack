@@ -7,6 +7,7 @@
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_tbgi4")
+_grid_origin = null
 
 [node name="SelectionLayer" type="CanvasLayer" parent="."]
 
@@ -16,7 +17,7 @@ offset_bottom = 40.0
 scale = Vector2(100, 100)
 color = Color(0.7764706, 0.9254902, 0.9411765, 1)
 
-[node name="OptionsRow" type="HBoxContainer" parent="SelectionLayer"]
+[node name="OptionsRow" type="GridContainer" parent="SelectionLayer"]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -24,36 +25,49 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -20.0
 offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_right = 224.0
+offset_bottom = 100.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 80
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 120
+theme_override_constants/v_separation = 80
+columns = 2
 
 [node name="Option0" type="VBoxContainer" parent="SelectionLayer/OptionsRow"]
+custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option0"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65882355, 0, 0.6666667, 1)
 horizontal_alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="SelectionLayer/OptionsRow/Option0"]
+[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option0"]
 layout_mode = 2
 
 [node name="Option1" type="VBoxContainer" parent="SelectionLayer/OptionsRow"]
+custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option1"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65869534, 0.00034846662, 0.6650477, 1)
 horizontal_alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="SelectionLayer/OptionsRow/Option1"]
+[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option1"]
 layout_mode = 2
 
 [node name="Option2" type="VBoxContainer" parent="SelectionLayer/OptionsRow"]
+custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option2"]
 layout_mode = 2
@@ -61,18 +75,21 @@ theme_override_colors/font_color = Color(0.65882355, 0, 0.6666667, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="SelectionLayer/OptionsRow/Option2"]
+[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option2"]
 layout_mode = 2
 
 [node name="Option3" type="VBoxContainer" parent="SelectionLayer/OptionsRow"]
+custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option3"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65882355, 0, 0.6666667, 1)
 horizontal_alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="SelectionLayer/OptionsRow/Option3"]
+[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option3"]
 layout_mode = 2
 
 [node name="Spawner" parent="." instance=ExtResource("4_o6xl0")]
