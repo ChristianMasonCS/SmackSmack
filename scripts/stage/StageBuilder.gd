@@ -34,13 +34,26 @@ func snap_to_grid(pos: Vector2) -> Vector2:
 		snap_scalar(pos.y, _grid_size, _grid_origin.y)
 	)
 
-func place_block_pattern(parent: Node, pos: Vector2, rot: float, pattern: Array, textures: Array) -> void:
+func place_block_pattern(
+	parent: Node,
+	pos: Vector2,
+	rot: float,
+	pattern: Array,
+	textures: Array,
+	scale_vec: Vector2 = Vector2.ONE
+) -> void:
 	print("placing block under parent: ", parent.name)
+
 	for i in range(pattern.size()):
-		var off = pattern[i]
+		var off: Vector2 = pattern[i]
+
+		# Flip first, then rotate.
+		off.x *= scale_vec.x
+
 		var block := preload("res://scenes/stage/Block.tscn").instantiate()
 		block.position = pos + off.rotated(rot)
 		block.rotation = rot
+		block.scale.x = scale_vec.x
 
 		var sprite := block.get_node_or_null("Sprite2D")
 		if sprite and i < textures.size():

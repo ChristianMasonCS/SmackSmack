@@ -16,6 +16,10 @@ var player_manager: Node = null
 var hud_manager: Node = null
 var main_camera: Camera2D = null
 
+var _rotate_left_prev: Dictionary = {}
+var _rotate_right_prev: Dictionary = {}
+var _flip_x_prev: Dictionary = {}
+
 var _pending_builds: Array = []
 var _current_build_index: int = 0
 var _build_button_prev: Dictionary = {}
@@ -116,8 +120,8 @@ func spawn_ghost_for_current_build(parent: Node, viewport_size: Vector2) -> void
 	var view_center := viewport_size * 0.5
 	ghost.position = view_center
 	ghost.position = Vector2(
-		stage_builder.snap_scalar(ghost.position.x, grid_size, grid_origin.x),
-		stage_builder.snap_scalar(ghost.position.y, grid_size, grid_origin.y)
+		stage_builder.snap_scalar(ghost.position.x - grid_size * 0.5, grid_size, grid_origin.x) + grid_size * 0.5,
+		stage_builder.snap_scalar(ghost.position.y - grid_size * 0.5, grid_size, grid_origin.y) + grid_size * 0.5
 	)
 
 	_ghost_raw_pos = ghost.global_position
@@ -138,6 +142,16 @@ func update_build_phase(parent: Node, viewport_size: Vector2, delta: float) -> v
 	var build_entry = _pending_builds[_current_build_index]
 	var dev_id: int = build_entry["device_id"]
 	var piece_name: String = build_entry["piece_name"]
+	
+	var flip_x_now := Input.is_joy_button_pressed(dev_id, JOY_BUTTON_X)
+
+	var flip_x_prev: bool = _flip_x_prev.get(dev_id, false)
+
+	var flip_x_pressed := flip_x_now and not flip_x_prev
+
+	_flip_x_prev[dev_id] = flip_x_now
+	if flip_x_pressed:
+		_current_ghost.scale.x *= -1.0
 
 	var move_x := Input.get_joy_axis(dev_id, JOY_AXIS_LEFT_X)
 	var move_y := Input.get_joy_axis(dev_id, JOY_AXIS_LEFT_Y)
@@ -147,20 +161,32 @@ func update_build_phase(parent: Node, viewport_size: Vector2, delta: float) -> v
 		move_vec = move_vec.normalized()
 		_ghost_raw_pos += move_vec * _ghost_speed * delta
 
-	var rotate_left := Input.is_joy_button_pressed(dev_id, JOY_BUTTON_LEFT_SHOULDER)
-	var rotate_right := Input.is_joy_button_pressed(dev_id, JOY_BUTTON_RIGHT_SHOULDER)
+	var rotate_left_now := Input.is_joy_button_pressed(dev_id, JOY_BUTTON_LEFT_SHOULDER)
+	var rotate_right_now := Input.is_joy_button_pressed(dev_id, JOY_BUTTON_RIGHT_SHOULDER)
 
-	if rotate_left:
-		_current_ghost.rotation -= _ghost_rot_speed * delta
-	elif rotate_right:
-		_current_ghost.rotation += _ghost_rot_speed * delta
+	var rotate_left_prev: bool = _rotate_left_prev.get(dev_id, false)
+	var rotate_right_prev: bool = _rotate_right_prev.get(dev_id, false)
+
+	var rotate_left_pressed := rotate_left_now and not rotate_left_prev
+	var rotate_right_pressed := rotate_right_now and not rotate_right_prev
+
+	_rotate_left_prev[dev_id] = rotate_left_now
+	_rotate_right_prev[dev_id] = rotate_right_now
+
+	if rotate_left_pressed:
+		_current_ghost.rotation_degrees -= 90.0
+
+	if rotate_right_pressed:
+		_current_ghost.rotation_degrees += 90.0
+
+	_current_ghost.rotation_degrees = round(_current_ghost.rotation_degrees / 90.0) * 90.0
 
 	_ghost_raw_pos.x = clamp(_ghost_raw_pos.x, 0.0, viewport_size.x)
 	_ghost_raw_pos.y = clamp(_ghost_raw_pos.y, 0.0, viewport_size.y)
 
 	var snapped := Vector2(
-		round(_ghost_raw_pos.x / grid_size) * grid_size,
-		round(_ghost_raw_pos.y / grid_size) * grid_size
+		stage_builder.snap_scalar(_ghost_raw_pos.x - grid_size * 0.5, grid_size, grid_origin.x) + grid_size * 0.5,
+		stage_builder.snap_scalar(_ghost_raw_pos.y - grid_size * 0.5, grid_size, grid_origin.y) + grid_size * 0.5
 	)
 
 	_current_ghost.position = snapped
@@ -171,7 +197,14 @@ func update_build_phase(parent: Node, viewport_size: Vector2, delta: float) -> v
 	_build_button_prev[dev_id] = now_down
 
 	if just_pressed:
-		place_piece(parent, piece_name, _current_ghost.position, _current_ghost.rotation, build_entry["offer"])
+		place_piece(
+			parent,
+			piece_name,
+			_current_ghost.position,
+			_current_ghost.rotation,
+			build_entry["offer"],
+			_current_ghost.scale
+		)
 
 		build_entry["placed"] = true
 		print("Placed ", piece_name, " for device ", dev_id, " at ", _current_ghost.position)
@@ -207,6 +240,9 @@ func end_build_phase(parent: Node, selection_entries: Array, viewport_size: Vect
 	# 🔥 Full respawn for the new round
 	player_manager.reset_players_for_new_round(parent, viewport_size)
 	hud_manager.refresh_huds(player_manager.players)
+	_rotate_left_prev.clear()
+	_rotate_right_prev.clear()
+	_flip_x_prev.clear()
 	
 func start_build_phase(
 	parent: Node,
@@ -263,15 +299,16 @@ func _disable_collisions_recursive(node: Node) -> void:
 	for child in node.get_children():
 		_disable_collisions_recursive(child)
 		
-func place_piece(parent: Node, piece_name: String, pos: Vector2, rot: float = 0.0, offer: Dictionary = {}) -> void:
+func place_piece(parent: Node, piece_name: String, pos: Vector2, rot: float = 0.0, offer: Dictionary = {}, scale_vec: Vector2 = Vector2.ONE) -> void:
 	if piece_name.begins_with("Block"):
-		stage_builder.place_block_pattern(parent, pos, rot, offer["pattern"], offer["textures"])
+		stage_builder.place_block_pattern(parent, pos, rot, offer["pattern"], offer["textures"], scale_vec)
 		return
 
 	var piece_scene: PackedScene = piece_catalog._piece_scenes.get(piece_name, BLOCK_SCENE)
 	var inst = piece_scene.instantiate()
 	inst.position = pos
 	inst.rotation = rot
+	inst.scale = scale_vec
 	parent.add_child(inst)
 
 
