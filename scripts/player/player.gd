@@ -22,12 +22,18 @@ class_name Player
 @export var max_fall_speed: float = 1600.0
 @export var jump_speed: float = 1000.0
 
+@export var max_air_dashes: int = 1
+var _air_dashes_left: int = 0
+
 # --- bounce on impact (floor / walls) ---
 @export_range(0.0, 1.0, 0.05) var bounce: float = 0.3
 @export var min_bounce_speed: float = 60.0
 
 # death mechanics
 @export var death_y: float = 2000.0   # fall below this → die & respawn
+@export var death_x_left: float = -4000.0
+@export var death_x_right: float = 4000.0
+@export var death_ceiling_y: float = -4000.0
 var _spawn_position: Vector2          # where this player respawns
 
 # Knockback state
@@ -82,7 +88,7 @@ var _pressure_timer: Timer
 # --- slam pop driven by RECENT HIT, not speed thresholds ---
 @export var recent_hit_grace_default: float = 0.18   # seconds after a hit to treat next contact as a slam
 @export var slam_min_normal: float = 700.0            # min away-from-surface normal speed after pop
-@export var slam_tangent_keep: float = 0.05           # 0 = no slide, 1 = full slide on reflect
+@export var slam_tangent_keep: float = 0.85           # 0 = no slide, 1 = full slide on reflect
 @export var slam_min_trigger_speed: float = 120.0     # tiny guard: ignore feather-light contacts
 
 
@@ -311,14 +317,28 @@ func _physics_process(delta: float) -> void:
 	# -------------------------------------------------
 	if not in_kb:
 		var dash_pressed: bool = Input.is_joy_button_pressed(device_id, JOY_BUTTON_X)
-		if dash_pressed and _dash_time_left <= 0.0 and _dash_cd_left <= 0.0:
-			var want: float = move_axis
-			if absf(want) < DEADZONE:
-				want = -1.0 if (_facing < 0) else 1.0
-			_facing = -1 if want < 0.0 else 1
+		var can_dash: bool = is_on_floor() or _air_dashes_left > 0
+
+		if dash_pressed and can_dash and _dash_time_left <= 0.0 and _dash_cd_left <= 0.0:
+			var dash_vec := Vector2(
+				Input.get_joy_axis(device_id, JOY_AXIS_LEFT_X),
+				Input.get_joy_axis(device_id, JOY_AXIS_LEFT_Y)
+			)
+
+			if dash_vec.length() < DEADZONE:
+				dash_vec = Vector2(_facing, 0.0)
+			else:
+				dash_vec = dash_vec.normalized()
+
+			if absf(dash_vec.x) > 0.1:
+				_facing = -1 if dash_vec.x < 0.0 else 1
+
 			_dash_time_left = dash_duration
 			_dash_cd_left = dash_cooldown
-			velocity.x = _facing * dash_speed
+			velocity = dash_vec * dash_speed
+
+			if not is_on_floor():
+				_air_dashes_left -= 1
 
 		if _dash_cd_left > 0.0:
 			_dash_cd_left -= delta
@@ -422,6 +442,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		_coyote_left = coyote_time
 		_air_jumps_left = max_air_jumps
+		_air_dashes_left = max_air_dashes
 		
 	else:
 		if _coyote_left > 0.0:
@@ -458,8 +479,9 @@ func _physics_process(delta: float) -> void:
 	var pre_move_vel: Vector2 = velocity
 	
 	move_and_slide()
+
 	if is_on_floor():
-		if not in_kb and velocity.y > 0.0:
+		if not in_kb and _recent_hit_time <= 0.0 and velocity.y > 0.0:
 			velocity.y = 0.0
 	
 
@@ -486,10 +508,11 @@ func _physics_process(delta: float) -> void:
 
 					velocity = new_v
 					_recent_hit_time = 0.0
+					_air_dashes_left = max_air_dashes
 
 					# commit rebound immediately so it feels instant (no one-frame delay)
 					move_and_slide()
-					
+					return
 
 	# ---------- NORMAL LANDING HELPERS (only for non-hit landings) ----------
 	# If we were not in a recent-hit pop (timer consumed above), do the usual gentle behavior.
@@ -499,6 +522,7 @@ func _physics_process(delta: float) -> void:
 			if a_now or (_jumpbuf_left > 0.0):
 				var spring: float = jump_speed * spring_multiplier
 				_air_jumps_left = max_air_jumps + 1
+				_air_dashes_left = max_air_dashes
 				velocity.y = -spring
 				_jumpbuf_left = 0.0
 				_coyote_left = 0.0
@@ -506,6 +530,8 @@ func _physics_process(delta: float) -> void:
 			else:
 				var vy: float = _prev_vel.y * bounce
 				_air_jumps_left = max_air_jumps + 1
+				_air_dashes_left = max_air_dashes
+
 				if vy >= min_bounce_speed:
 					velocity.y = -vy
 					move_and_slide()
@@ -555,7 +581,12 @@ func _physics_process(delta: float) -> void:
 	# -------------------------------------------------
 	# death by falling below threshold → respawn
 	# -------------------------------------------------
-	if global_position.y > death_y:
+	if (
+		global_position.y > death_y
+		or global_position.y < death_ceiling_y
+		or global_position.x < death_x_left
+		or global_position.x > death_x_right
+	):
 		emit_signal("died")
 		queue_free()
 
@@ -642,6 +673,14 @@ func _on_punch_body_entered(body: Node) -> void:
 		return
 	# Direction already computed from aim/move
 	var dir: Vector2 = _punch_dir.normalized()
+	if recipient is CharacterBody2D:
+		var target_body := recipient as CharacterBody2D
+
+		if target_body.is_on_floor() and dir.y > 0.2:
+			dir = Vector2(dir.x * 0.85, -1.0).normalized()
+
+		elif target_body.is_on_wall() and absf(dir.x) > 0.2:
+			dir = Vector2(-signf(dir.x), dir.y * 0.85).normalized()
 
 	# --- ONLY the RECIPIENT's pressure scales knockback ---
 	var scalar: float = _recipient_knockback_scalar(recipient)
