@@ -31,9 +31,9 @@ var _air_dashes_left: int = 0
 
 # death mechanics
 @export var death_y: float = 2000.0   # fall below this → die & respawn
-@export var death_x_left: float = -4000.0
-@export var death_x_right: float = 4000.0
-@export var death_ceiling_y: float = -4000.0
+@export var death_x_left: float = -2000.0
+@export var death_x_right: float = 2000.0
+@export var death_ceiling_y: float = -2000.0
 var _spawn_position: Vector2          # where this player respawns
 
 # Knockback state
@@ -477,8 +477,20 @@ func _physics_process(delta: float) -> void:
 	
 	_prev_vel = velocity
 	var pre_move_vel: Vector2 = velocity
-	
-	move_and_slide()
+
+	if in_kb:
+		var collision := move_and_collide(velocity * delta)
+
+		if collision:
+			var n: Vector2 = collision.get_normal()
+			var incoming: Vector2 = pre_move_vel
+
+			velocity = incoming.bounce(n) * slam_restitution
+			_kb_vel = velocity
+			_recent_hit_time = 0.0
+			_air_dashes_left = max_air_dashes
+	else:
+		move_and_slide()
 
 	if is_on_floor():
 		if not in_kb and _recent_hit_time <= 0.0 and velocity.y > 0.0:
