@@ -43,6 +43,10 @@ func _on_body_entered(body: Node) -> void:
 		scalar = float(cb.get_knockback_scalar())
 
 	var kb_speed := knockback_speed * scalar
+	
+	if cb.has_method("get_hitstop_from_pressure") and cb.has_method("apply_hitstop"):
+		var freeze_time: float = cb.get_hitstop_from_pressure()
+		cb.apply_hitstop(freeze_time)
 
 	if cb.has_method("apply_knockback"):
 		cb.apply_knockback(dir, kb_speed, knockback_duration)

@@ -16,7 +16,7 @@ radius = 46.76
 
 [node name="player" type="CharacterBody2D"]
 collision_layer = 4
-collision_mask = 14
+collision_mask = 10
 script = ExtResource("1_p0vlq")
 fox_frames = ExtResource("2_c3xxp")
 smiler_frames = ExtResource("3_mdl7e")

@@ -36,6 +36,8 @@ var _kb_vel: Vector2 = Vector2.ZERO
 @export var kb_dampen: float = 6000.0  # how fast knockback eases out
 @export var punch_knockback_duration: float = 0.25
 
+var _hitstop_time: float = 0.0
+
 
 const PRESSURE_MAX := 8
 const PRESSURE_DECAY_SECONDS := 4.0
@@ -51,6 +53,9 @@ var _pressure_timer: Timer
 @export var punch_cooldown: float = 0.40       # delay before you can punch again
 @export var punch_knockback: float = 1600.0    # impulse given to hit bodies
 @export var punch_deadzone: float = 0.25       # right-stick deadzone
+
+@export var hitstop_min: float = 0.05
+@export var hitstop_max: float = 0.40
 
 # --- player-vs-player bump tuning ---
 # vn is approach speed along the line between the two players
@@ -82,6 +87,7 @@ var _pressure_timer: Timer
 
 
 var _recent_hit_time: float = 0.0
+var _punch_iframe_time: float = 0.0
 
 var _slam_window_time: float = 0.0
 
@@ -143,6 +149,9 @@ func _ready() -> void:
 		
 	add_to_group("players")
 	_apply_character_visuals()
+	
+
+	print("PLAYER MASK AFTER REMOVING PLAYER LAYER:", collision_mask)
 	
 	_pressure_timer = Timer.new()
 	_pressure_timer.wait_time = PRESSURE_DECAY_SECONDS
@@ -238,6 +247,7 @@ func apply_knockback(dir: Vector2, speed: float, duration: float) -> void:
 
 
 func _start_punch() -> void:
+	_punch_iframe_time = punch_duration
 	_punch_time_left = punch_duration
 	_punch_cd_left = punch_cooldown
 	_punch_hit_bodies.clear()
@@ -256,8 +266,15 @@ func mark_recent_hit(seconds: float) -> void:
 		_recent_hit_time = seconds
 
 func _physics_process(delta: float) -> void:
-
-	
+	if _hitstop_time > 0.0:
+		_hitstop_time -= delta
+		return
+		
+	if _punch_iframe_time > 0.0:
+		_punch_iframe_time -= delta
+		if _punch_iframe_time < 0.0:
+			_punch_iframe_time = 0.0
+		
 	if _recent_hit_time > 0.0:
 		_recent_hit_time -= delta
 		if _recent_hit_time < 0.0:
@@ -501,7 +518,7 @@ func _physics_process(delta: float) -> void:
 				velocity.x = -signf(_prev_vel.x) * vx
 
 	# player-vs-player bump
-	_handle_player_elastic_collisions_manual()
+	#_handle_player_elastic_collisions_manual()
 
 	# -------------------------------------------------
 	# sprite facing + animation
@@ -620,13 +637,22 @@ func _on_punch_body_entered(body: Node) -> void:
 	var recipient: Node = _resolve_punch_target(body)
 	if recipient == null:
 		return
-
+	
+	if recipient.has_method("is_invincible") and recipient.is_invincible():
+		return
 	# Direction already computed from aim/move
 	var dir: Vector2 = _punch_dir.normalized()
 
 	# --- ONLY the RECIPIENT's pressure scales knockback ---
 	var scalar: float = _recipient_knockback_scalar(recipient)
 	var kb_speed: float = punch_knockback * scalar
+	
+	var freeze_time: float = recipient.get_hitstop_from_pressure()
+
+	apply_hitstop(freeze_time)
+
+	if recipient.has_method("apply_hitstop"):
+		recipient.apply_hitstop(freeze_time)
 
 	# Apply to the recipient
 	if recipient.has_method("apply_knockback"):
@@ -756,3 +782,13 @@ func _recipient_knockback_scalar(recipient: Node) -> float:
 		return lerp(float(KNOCKBACK_MIN), float(KNOCKBACK_MAX), r)
 
 	return 1.0
+	
+func get_hitstop_from_pressure() -> float:
+	var ratio := get_pressure_ratio()
+	return lerpf(hitstop_min, hitstop_max, ratio)
+	
+func apply_hitstop(seconds: float) -> void:
+	_hitstop_time = seconds
+	
+func is_invincible() -> bool:
+	return _punch_iframe_time > 0.0

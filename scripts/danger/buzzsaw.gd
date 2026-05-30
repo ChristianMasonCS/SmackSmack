@@ -11,7 +11,7 @@ const L_HAZARD_DAMAGE  := 1 << 4
 @export var wall_radius: float = 50.0
 @export var dmg_radius: float = 60.0
 @export var damage: int = 1
-@export var hit_interval: float = 0.25
+@export var hit_interval: float = 0.41
 
 # aggressive scaling
 @export var knockback_min_scale: float = 1.0
@@ -75,6 +75,13 @@ func _on_damage_body_entered(b: Node) -> void:
 	var kb_speed: float = knockback_speed * scalar * 1.0
 	var kb_dur: float = knockback_duration * lerp(1.0, 1.6, clamp((scalar - 0.6) / 1.2, 0.0, 1.0))
 	var dmg_amt: int = int(round(max(1.0, float(damage) * scalar)))
+
+	# HITSTOP
+	if kb_target.has_method("get_hitstop_from_pressure"):
+		var freeze_time: float = kb_target.get_hitstop_from_pressure()
+
+		if kb_target.has_method("apply_hitstop"):
+			kb_target.apply_hitstop(freeze_time)
 
 	if kb_target.has_method("apply_knockback"):
 		kb_target.apply_knockback(dir, kb_speed, kb_dur)
