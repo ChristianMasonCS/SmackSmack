@@ -8,6 +8,9 @@ var _joined: Array = [false, false, false, false]
 var _selected_character: Array = [0, 0, 0, 0]
 var _player_names: Array = ["Player 1", "Player 2", "Player 3", "Player 4"]
 
+var _choosing_name: Array = [false, false, false, false]
+var _name_choice_cursor: Array = [0, 0, 0, 0]
+
 var _locked_in: Array = [false, false, false, false]
 var _naming: Array = [false, false, false, false]
 var _keyboard_cursor: Array = [0, 0, 0, 0]
@@ -55,6 +58,8 @@ var _characters := [
 
 
 func _ready() -> void:
+	NameSaveManager.load_names()
+	print("Saved names: ", NameSaveManager.names)
 	_setup_screen()
 	_build_slots()
 	await get_tree().process_frame
@@ -193,6 +198,14 @@ func _handle_controller_motion(event: InputEventJoypadMotion) -> void:
 				_change_character(slot_index, 1)
 
 	if event.axis == JOY_AXIS_LEFT_Y:
+
+		if _choosing_name[slot_index]:
+			if event.axis_value < 0:
+				_move_name_choice_cursor(slot_index, -1)
+			else:
+				_move_name_choice_cursor(slot_index, 1)
+			return
+
 		if not _naming[slot_index]:
 			return
 
@@ -234,14 +247,22 @@ func _handle_keyboard_input(event: InputEventKey) -> void:
 		return
 		
 	if event.keycode == KEY_UP or event.keycode == KEY_W:
+		if _choosing_name[slot_index]:
+			_move_name_choice_cursor(slot_index, -1)
+			return
+
 		if _naming[slot_index]:
 			_move_keyboard_cursor(slot_index, -KEYBOARD_COLUMNS)
-		return
+			return
 
 	if event.keycode == KEY_DOWN or event.keycode == KEY_S:
+		if _choosing_name[slot_index]:
+			_move_name_choice_cursor(slot_index, 1)
+			return
+
 		if _naming[slot_index]:
 			_move_keyboard_cursor(slot_index, KEYBOARD_COLUMNS)
-		return
+			return
 
 
 func _handle_controller_button(event: InputEventJoypadButton) -> void:
@@ -276,14 +297,22 @@ func _handle_controller_button(event: InputEventJoypadButton) -> void:
 		return
 		
 	if event.button_index == JOY_BUTTON_DPAD_UP:
+		if _choosing_name[slot_index]:
+			_move_name_choice_cursor(slot_index, -1)
+			return
+
 		if _naming[slot_index]:
 			_move_keyboard_cursor(slot_index, -KEYBOARD_COLUMNS)
-		return
+			return
 
 	if event.button_index == JOY_BUTTON_DPAD_DOWN:
+		if _choosing_name[slot_index]:
+			_move_name_choice_cursor(slot_index, 1)
+			return
+
 		if _naming[slot_index]:
 			_move_keyboard_cursor(slot_index, KEYBOARD_COLUMNS)
-		return
+			return
 
 func _change_character(slot_index: int, direction: int) -> void:
 	if not _joined[slot_index]:
@@ -302,16 +331,56 @@ func _change_character(slot_index: int, direction: int) -> void:
 
 	_refresh_slot(slot_index)
 	
+func _build_saved_name_text(slot_index: int) -> String:
+	var options := ["Create New Name"]
+
+	for n in NameSaveManager.names:
+		options.append(n)
+
+	var text := ""
+
+	for i in range(options.size()):
+		if i == _name_choice_cursor[slot_index]:
+			text += "[ %s ]\n\n" % options[i]
+		else:
+			text += "  %s\n\n" % options[i]
+
+	return text
+	
 func _confirm_slot(slot_index: int) -> void:
 	if not _joined[slot_index]:
+		return
+		
+	if _choosing_name[slot_index]:
+
+		var options := ["Create New Name"]
+		options.append_array(NameSaveManager.names)
+
+		var selected = str(options[_name_choice_cursor[slot_index]])
+
+		if selected == "Create New Name":
+			_choosing_name[slot_index] = false
+			_naming[slot_index] = true
+			_typed_names[slot_index] = ""
+			_keyboard_cursor[slot_index] = 0
+			_refresh_slot(slot_index)
+			return
+
+		_player_names[slot_index] = selected
+		_choosing_name[slot_index] = false
+
+		_set_message("Player %d is ready" % [slot_index + 1])
+		_refresh_slot(slot_index)
+		_check_all_players_ready()
 		return
 
 	if not _locked_in[slot_index]:
 		_locked_in[slot_index] = true
-		_naming[slot_index] = true
-		_typed_names[slot_index] = ""
-		_keyboard_cursor[slot_index] = 0
-		_set_message("Player %d: choose your name" % [slot_index + 1])
+
+		_choosing_name[slot_index] = true
+		_name_choice_cursor[slot_index] = 0
+
+		_set_message("Player %d: choose a saved name or create a new one" % [slot_index + 1])
 		_refresh_slot(slot_index)
 		return
 
@@ -328,6 +397,8 @@ func _select_keyboard_key(slot_index: int) -> void:
 	elif key == "DONE":
 		if _typed_names[slot_index].length() > 0:
 			_player_names[slot_index] = _typed_names[slot_index]
+			NameSaveManager.add_name(_typed_names[slot_index])
+
 			_naming[slot_index] = false
 			_set_message("Player %d is ready" % [slot_index + 1])
 			_check_all_players_ready()
@@ -349,6 +420,22 @@ func _move_keyboard_cursor(slot_index: int, direction: int) -> void:
 
 	if _keyboard_cursor[slot_index] >= _keyboard_letters.size():
 		_keyboard_cursor[slot_index] -= _keyboard_letters.size()
+
+	_refresh_slot(slot_index)
+	
+func _move_name_choice_cursor(slot_index: int, direction: int) -> void:
+	if not _choosing_name[slot_index]:
+		return
+
+	var option_count := NameSaveManager.names.size() + 1
+
+	_name_choice_cursor[slot_index] += direction
+
+	if _name_choice_cursor[slot_index] < 0:
+		_name_choice_cursor[slot_index] = option_count - 1
+
+	if _name_choice_cursor[slot_index] >= option_count:
+		_name_choice_cursor[slot_index] = 0
 
 	_refresh_slot(slot_index)
 
@@ -373,6 +460,14 @@ func _refresh_slot(i: int) -> void:
 
 	var character = _characters[_selected_character[i]]
 	
+	if _choosing_name[i]:
+		card_texture.visible = false
+		keyboard_label.visible = true
+		keyboard_label.text = _build_saved_name_text(i)
+		name_label.text = "Choose Name"
+		slot.modulate = Color(1, 1, 1, 1)
+		return
+		
 	if _naming[i]:
 		card_texture.visible = false
 		keyboard_label.visible = true
@@ -471,7 +566,7 @@ func _check_all_players_ready() -> void:
 		if _joined[i]:
 			joined_count += 1
 
-			if _locked_in[i] and not _naming[i]:
+			if _locked_in[i] and not _naming[i] and not _choosing_name[i]:
 				ready_count += 1
 
 	if joined_count > 0 and joined_count == ready_count:

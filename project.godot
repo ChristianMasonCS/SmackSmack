@@ -23,6 +23,7 @@ config/icon="res://assets/icon.svg"
 
 GameConfig="*res://scripts/GameConfig.gd"
 GameData="*res://scripts/game_data.gd"
+NameSaveManager="*res://scripts/NameSaveManager.gd"
 
 [display]
 
