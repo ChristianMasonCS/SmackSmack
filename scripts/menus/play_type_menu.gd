@@ -12,6 +12,25 @@ var menu_images := [
 
 func _ready() -> void:
 	_update_menu()
+	
+	#Mouse function
+	$Background/Local.mouse_entered.connect(func():
+		selected_index = 0
+		_update_menu()
+	)
+	$Background/Online.mouse_entered.connect(func():
+		selected_index = 1
+		_update_menu()
+	)
+	
+	$Background/Local.pressed.connect(func():
+		_activate_selection()
+	)
+	
+	$Background/Online.pressed.connect(func():
+		_activate_selection()
+	)
+	
 
 
 func _unhandled_input(event: InputEvent) -> void:

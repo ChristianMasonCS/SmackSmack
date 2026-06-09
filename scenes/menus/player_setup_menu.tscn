@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://c2b3isdvkpgvv"]
+[gd_scene format=3 uid="uid://c2b3isdvkpgvv"]
 
 [ext_resource type="Script" uid="uid://b2d73drdpppia" path="res://scripts/UI/player_setup_menu.gd" id="1_rvboa"]
 [ext_resource type="Texture2D" uid="uid://0hykbk3ps4p5" path="res://assets/menu/CharacterSelection_overlay5.png" id="2_ek0nt"]
 
-[node name="PlayerSetupMenu" type="Control"]
+[node name="PlayerSetupMenu" type="Control" unique_id=1671535963]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_rvboa")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=720780383]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,22 +20,22 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="RootVBox" type="VBoxContainer" parent="MarginContainer"]
+[node name="RootVBox" type="VBoxContainer" parent="MarginContainer" unique_id=1926484370]
 layout_mode = 2
 
-[node name="TitleLabel" type="Label" parent="MarginContainer/RootVBox"]
+[node name="TitleLabel" type="Label" parent="MarginContainer/RootVBox" unique_id=2083497650]
 layout_mode = 2
 
-[node name="CharacterRow" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+[node name="CharacterRow" type="HBoxContainer" parent="MarginContainer/RootVBox" unique_id=1764399334]
 layout_mode = 2
 
-[node name="MessagePanel" type="PanelContainer" parent="MarginContainer/RootVBox"]
+[node name="MessagePanel" type="PanelContainer" parent="MarginContainer/RootVBox" unique_id=658322454]
 layout_mode = 2
 
-[node name="MessageLabel" type="Label" parent="MarginContainer/RootVBox/MessagePanel"]
+[node name="MessageLabel" type="Label" parent="MarginContainer/RootVBox/MessagePanel" unique_id=496375436]
 layout_mode = 2
 
-[node name="Overlay" type="TextureRect" parent="."]
+[node name="Overlay" type="TextureRect" parent="." unique_id=549524274]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
