@@ -1,22 +1,23 @@
-[gd_scene load_steps=5 format=3 uid="uid://de0amfk4dup2v"]
+[gd_scene format=3 uid="uid://de0amfk4dup2v"]
 
 [ext_resource type="Script" uid="uid://ncgxxdnj1bu3" path="res://scripts/Main.gd" id="1_tbgi4"]
 [ext_resource type="Script" uid="uid://dufwgwdl0c1ri" path="res://scripts/DynamicCamera2D.gd" id="4_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://cyhifvy0hgfin" path="res://scenes/Spawner.tscn" id="4_o6xl0"]
 [ext_resource type="Script" uid="uid://bjlhv2y7hfftm" path="res://scripts/spawner.gd" id="5_tbgi4"]
+[ext_resource type="Script" uid="uid://bph6khpyxdme5" path="res://scripts/menus/pause_menu.gd" id="5_tefeu"]
 
-[node name="Main" type="Node2D"]
+[node name="Main" type="Node2D" unique_id=372661116]
 script = ExtResource("1_tbgi4")
 
-[node name="SelectionLayer" type="CanvasLayer" parent="."]
+[node name="SelectionLayer" type="CanvasLayer" parent="." unique_id=990677184]
 
-[node name="ColorRect" type="ColorRect" parent="SelectionLayer"]
+[node name="ColorRect" type="ColorRect" parent="SelectionLayer" unique_id=1401051829]
 offset_right = 40.0
 offset_bottom = 40.0
 scale = Vector2(100, 100)
 color = Color(0.7764706, 0.9254902, 0.9411765, 1)
 
-[node name="OptionsRow" type="GridContainer" parent="SelectionLayer"]
+[node name="OptionsRow" type="GridContainer" parent="SelectionLayer" unique_id=1711040218]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -34,70 +35,70 @@ theme_override_constants/h_separation = 120
 theme_override_constants/v_separation = 80
 columns = 2
 
-[node name="Option0" type="VBoxContainer" parent="SelectionLayer/OptionsRow"]
+[node name="Option0" type="VBoxContainer" parent="SelectionLayer/OptionsRow" unique_id=690456285]
 custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option0"]
+[node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option0" unique_id=205606303]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65882355, 0, 0.6666667, 1)
 horizontal_alignment = 1
 
-[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option0"]
+[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option0" unique_id=100865718]
 layout_mode = 2
 
-[node name="Option1" type="VBoxContainer" parent="SelectionLayer/OptionsRow"]
+[node name="Option1" type="VBoxContainer" parent="SelectionLayer/OptionsRow" unique_id=240880533]
 custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option1"]
+[node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option1" unique_id=1893629762]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65869534, 0.00034846662, 0.6650477, 1)
 horizontal_alignment = 1
 
-[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option1"]
+[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option1" unique_id=302240083]
 layout_mode = 2
 
-[node name="Option2" type="VBoxContainer" parent="SelectionLayer/OptionsRow"]
+[node name="Option2" type="VBoxContainer" parent="SelectionLayer/OptionsRow" unique_id=1607907352]
 custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option2"]
+[node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option2" unique_id=2067259342]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65882355, 0, 0.6666667, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option2"]
+[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option2" unique_id=992008053]
 layout_mode = 2
 
-[node name="Option3" type="VBoxContainer" parent="SelectionLayer/OptionsRow"]
+[node name="Option3" type="VBoxContainer" parent="SelectionLayer/OptionsRow" unique_id=765004533]
 custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option3"]
+[node name="Label" type="Label" parent="SelectionLayer/OptionsRow/Option3" unique_id=385949405]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65882355, 0, 0.6666667, 1)
 horizontal_alignment = 1
 
-[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option3"]
+[node name="PreviewRoot" type="Control" parent="SelectionLayer/OptionsRow/Option3" unique_id=1836495647]
 layout_mode = 2
 
-[node name="Spawner" parent="." instance=ExtResource("4_o6xl0")]
+[node name="Spawner" parent="." unique_id=1653727584 instance=ExtResource("4_o6xl0")]
 script = ExtResource("5_tbgi4")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1414849366]
 script = ExtResource("4_jyhfs")
 
-[node name="PhaseLabel" type="Label" parent="."]
+[node name="PhaseLabel" type="Label" parent="." unique_id=1526459577]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -113,4 +114,38 @@ theme_override_font_sizes/font_size = 64
 text = "PLAY PHASE"
 horizontal_alignment = 1
 
-[node name="HUDLayer" type="CanvasLayer" parent="."]
+[node name="HUDLayer" type="CanvasLayer" parent="." unique_id=1996580540]
+
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1197186792]
+process_mode = 3
+script = ExtResource("5_tefeu")
+
+[node name="ColorRect" type="ColorRect" parent="PauseMenu" unique_id=131621673]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5019608)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PauseMenu/ColorRect" unique_id=1975778112]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ResumeButton" type="Button" parent="PauseMenu/ColorRect/VBoxContainer" unique_id=1284460792]
+layout_mode = 2
+text = "Resume"
+
+[node name="QuitButton" type="Button" parent="PauseMenu/ColorRect/VBoxContainer" unique_id=1745239815]
+layout_mode = 2
+text = "Quit"
