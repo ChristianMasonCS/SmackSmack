@@ -6,6 +6,29 @@
 [ext_resource type="Script" uid="uid://bjlhv2y7hfftm" path="res://scripts/spawner.gd" id="5_tbgi4"]
 [ext_resource type="Script" uid="uid://bph6khpyxdme5" path="res://scripts/menus/pause_menu.gd" id="5_tefeu"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tbgi4"]
+bg_color = Color(1, 0, 0, 0.39215687)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tefeu"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0, 0, 0, 0.5019608)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="Theme" id="Theme_o6xl0"]
+Button/font_sizes/font_size = 30
+Button/styles/hover = SubResource("StyleBoxFlat_tbgi4")
+Button/styles/normal = SubResource("StyleBoxFlat_tefeu")
+
 [node name="Main" type="Node2D" unique_id=372661116]
 script = ExtResource("1_tbgi4")
 
@@ -141,6 +164,8 @@ offset_right = 20.0
 offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = SubResource("Theme_o6xl0")
+theme_override_constants/separation = 20
 
 [node name="ResumeButton" type="Button" parent="PauseMenu/ColorRect/VBoxContainer" unique_id=1284460792]
 layout_mode = 2
