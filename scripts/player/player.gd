@@ -302,21 +302,30 @@ func _physics_process(delta: float) -> void:
 	# left stick (disable steering while in knockback)
 	var lx: float = Input.get_joy_axis(device_id, JOY_AXIS_LEFT_X)
 	var move_axis: float = 0.0
+	
+	#keyboard left and right
+	if lx == 0.0:
+		if Input.is_key_pressed(KEY_D):
+			lx += 1.0  # Move Right
+		if Input.is_key_pressed(KEY_A):
+			lx -= 1.0  # Move Left
+		lx = lx
+	
 	if absf(lx) >= DEADZONE and not in_kb:
 		move_axis = lx
 
-	# A button (still read even in knockback for buffered spring)
-	var a_now: bool = Input.is_joy_button_pressed(device_id, JOY_BUTTON_A)
+	# Jump button (still read even in knockback for buffered spring)
+	var a_now: bool = Input.is_joy_button_pressed(device_id, JOY_BUTTON_A) || Input.is_key_pressed(KEY_SPACE)
 	var a_just_pressed: bool = a_now and (not _jump_prev)
 	if a_just_pressed:
 		_jumpbuf_left = jump_buffer_time
 
 
 	# -------------------------------------------------
-	# dash trigger (X button)
+	# dash trigger (X button or Shift key)
 	# -------------------------------------------------
 	if not in_kb:
-		var dash_pressed: bool = Input.is_joy_button_pressed(device_id, JOY_BUTTON_X)
+		var dash_pressed: bool = Input.is_joy_button_pressed(device_id, JOY_BUTTON_X) || Input.is_key_pressed(KEY_SHIFT)
 		var can_dash: bool = is_on_floor() or _air_dashes_left > 0
 
 		if dash_pressed and can_dash and _dash_time_left <= 0.0 and _dash_cd_left <= 0.0:

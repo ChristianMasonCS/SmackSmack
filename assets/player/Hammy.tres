@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=12 format=3 uid="uid://spojssreri4r"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://spojssreri4r"]
 
 [ext_resource type="Texture2D" uid="uid://ckxfxd1v6dlqt" path="res://assets/player/Hammy jumping.png" id="1_f1wv3"]
 [ext_resource type="Texture2D" uid="uid://cpl7xma8bxbx2" path="res://assets/player/Hammy.png" id="2_d546d"]
