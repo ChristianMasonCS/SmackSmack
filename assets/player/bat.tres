@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=11 format=3 uid="uid://8d35ahyy4pib"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://8d35ahyy4pib"]
 
 [ext_resource type="Texture2D" uid="uid://wmf5822axncs" path="res://assets/player/The Bat jumping.png" id="1_m0a5o"]
 [ext_resource type="Texture2D" uid="uid://bxtwjpikqxdv0" path="res://assets/player/The Bat.png" id="2_pfawg"]

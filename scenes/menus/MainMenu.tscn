@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://b4xgxi0iuptj0"]
+[gd_scene format=3 uid="uid://b4xgxi0iuptj0"]
 
 [ext_resource type="Script" uid="uid://7q4dtan0g0cn" path="res://scripts/menus/MainMenu.gd" id="1_2wh52"]
 [ext_resource type="Texture2D" uid="uid://578sd6wgdsmo" path="res://assets/menu/MainMenu_Play.png" id="1_yqorp"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=353735265]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_2wh52")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=619933017]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,42 +22,61 @@ grow_vertical = 2
 texture = ExtResource("1_yqorp")
 expand_mode = 1
 
-[node name="GameModeButton" type="Button" parent="."]
-visible = false
-layout_mode = 0
-offset_left = 722.0
-offset_top = 252.0
-offset_right = 1126.0
-offset_bottom = 331.0
+[node name="Control" type="Control" parent="Background" unique_id=2125245750]
+anchors_preset = 0
+anchor_left = 0.6215278
+anchor_top = 0.24691358
+anchor_right = 0.9539931
+anchor_bottom = 0.904321
+metadata/_edit_use_anchors_ = true
 
-[node name="OptionsButton" type="Button" parent="."]
-visible = false
-layout_mode = 0
-offset_left = 714.0
-offset_top = 335.0
-offset_right = 1104.0
-offset_bottom = 418.0
+[node name="GameModeButton" type="Button" parent="Background/Control" unique_id=447659399]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.03133159
+anchor_top = 0.22535211
+anchor_right = 0.98694515
+anchor_bottom = 0.3943662
+text = "
+"
+flat = true
+metadata/_edit_use_anchors_ = true
 
-[node name="HowToPlayButton" type="Button" parent="."]
-visible = false
-layout_mode = 0
-offset_left = 713.0
-offset_top = 415.0
-offset_right = 1102.0
-offset_bottom = 499.0
+[node name="OptionsButton" type="Button" parent="Background/Control" unique_id=520255902]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.01305483
+anchor_top = 0.41784036
+anchor_right = 0.98433423
+anchor_bottom = 0.600939
+flat = true
+metadata/_edit_use_anchors_ = true
 
-[node name="PlayButton" type="Button" parent="."]
-visible = false
-layout_mode = 0
-offset_left = 720.0
-offset_top = 170.0
-offset_right = 1136.0
-offset_bottom = 249.0
+[node name="HowToPlayButton" type="Button" parent="Background/Control" unique_id=118522160]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.01305483
+anchor_top = 0.62910795
+anchor_right = 1.0078329
+anchor_bottom = 0.7934272
+flat = true
+metadata/_edit_use_anchors_ = true
 
-[node name="QuitButton" type="Button" parent="."]
-visible = false
+[node name="PlayButton" type="Button" parent="Background/Control" unique_id=47084701]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.002610966
+anchor_top = 0.02112676
+anchor_right = 0.9947781
+anchor_bottom = 0.20422535
+flat = true
+metadata/_edit_use_anchors_ = true
+
+[node name="QuitButton" type="Button" parent="Background/Control" unique_id=2113871413]
 layout_mode = 0
-offset_left = 714.0
-offset_top = 504.0
-offset_right = 1097.0
-offset_bottom = 585.0
+anchor_left = 0.023498695
+anchor_top = 0.80516434
+anchor_right = 0.95561355
+anchor_bottom = 1.0046948
+flat = true
+metadata/_edit_use_anchors_ = true
