@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://bi2qku874tp2u"]
+[gd_scene format=3 uid="uid://bi2qku874tp2u"]
 
 [ext_resource type="Script" uid="uid://g1gwlpe2bg17" path="res://scripts/menus/play_type_menu.gd" id="1_1duj1"]
 [ext_resource type="Texture2D" uid="uid://b5qa44l503bnc" path="res://assets/menu/GameSelect_local.png" id="2_5p0k3"]
 
-[node name="PlayTypeMenu" type="Control"]
+[node name="PlayTypeMenu" type="Control" unique_id=1010844986]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_1duj1")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=1926170144]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,3 +21,21 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_5p0k3")
 expand_mode = 1
+
+[node name="Local" type="Button" parent="Background" unique_id=1215283980]
+layout_mode = 0
+anchor_left = 0.12413195
+anchor_top = 0.22993827
+anchor_right = 0.38975695
+anchor_bottom = 0.7638889
+flat = true
+metadata/_edit_use_anchors_ = true
+
+[node name="Online" type="Button" parent="Background" unique_id=1558594854]
+layout_mode = 0
+anchor_left = 0.5112847
+anchor_top = 0.22067901
+anchor_right = 0.7907986
+anchor_bottom = 0.77623457
+flat = true
+metadata/_edit_use_anchors_ = true
