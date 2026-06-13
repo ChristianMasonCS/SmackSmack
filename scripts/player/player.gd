@@ -25,6 +25,10 @@ class_name Player
 @export var max_air_dashes: int = 1
 var _air_dashes_left: int = 0
 
+var _attack_time_left: float = 0.0
+var _attack_anim: String = ""
+var _attack_btn_prev: bool = false
+
 # --- bounce on impact (floor / walls) ---
 @export_range(0.0, 1.0, 0.05) var bounce: float = 0.3
 @export var min_bounce_speed: float = 60.0
@@ -146,7 +150,6 @@ var _jump_prev: bool = false
 # (optional for future use; not strictly needed by the bump logic below)
 var _prev_vel: Vector2 = Vector2.ZERO
 
-
 func _ready() -> void:
 	
 	if player_name == "Player":
@@ -155,9 +158,6 @@ func _ready() -> void:
 		
 	add_to_group("players")
 	_apply_character_visuals()
-	
-
-	print("PLAYER MASK AFTER REMOVING PLAYER LAYER:", collision_mask)
 	
 	_pressure_timer = Timer.new()
 	_pressure_timer.wait_time = PRESSURE_DECAY_SECONDS
@@ -197,6 +197,11 @@ func _apply_character_visuals() -> void:
 		spr.position = Vector2(0, 20)
 
 	spr.play("default")
+	
+func start_attack(anim_name: String) -> void:
+	_attack_anim = anim_name
+	_attack_time_left = 1.2
+	spr.play(anim_name)
 	
 func _on_pressure_tick() -> void:
 	set_pressure_level(pressure_level - 1)
@@ -362,6 +367,37 @@ func _physics_process(delta: float) -> void:
 		_punch_dir = Vector2(signf(velocity.x), 0.0)
 	else:
 		_punch_dir = Vector2(_facing, 0.0)
+		
+	# -------------------------------------------------
+	# B button attack animation test
+	# -------------------------------------------------
+	if _attack_time_left > 0.0:
+		_attack_time_left -= delta
+		if _attack_time_left < 0.0:
+			_attack_time_left = 0.0
+
+	var attack_now: bool = Input.is_joy_button_pressed(device_id, JOY_BUTTON_B)
+	var attack_just_pressed: bool = attack_now and not _attack_btn_prev
+
+	if attack_just_pressed and _attack_time_left <= 0.0:
+		var ly: float = Input.get_joy_axis(device_id, JOY_AXIS_LEFT_Y)
+
+		if is_on_floor():
+			if ly < -0.5:
+				start_attack("ground_up")
+			elif ly > 0.5:
+				start_attack("ground_down")
+			else:
+				start_attack("ground_forward")
+		else:
+			if ly < -0.5:
+				start_attack("jumping_up")
+			elif ly > 0.5:
+				start_attack("jumping_down")
+			else:
+				start_attack("jumping_forward")
+
+	_attack_btn_prev = attack_now
 		
 	# -------------------------------------------------
 	# punch animation: extend then retract
@@ -562,6 +598,10 @@ func _physics_process(delta: float) -> void:
 	# sprite facing + animation
 	# -------------------------------------------------
 	if spr:
+		
+		if _attack_time_left > 0.0:
+			_jump_prev = a_now
+			return
 
 		if absf(velocity.x) > 1.0:
 			_facing = -1 if velocity.x < 0.0 else 1
