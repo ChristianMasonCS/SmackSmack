@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://c7wc71lb4wy2v"]
+[gd_resource type="SpriteFrames" load_steps=6 format=3 uid="uid://c7wc71lb4wy2v"]
 
 [ext_resource type="Texture2D" uid="uid://duman6kwlys4q" path="res://assets/player/Smiler.png" id="1_reguu"]
 

@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://c24nudjplhgoy"]
+[gd_resource type="SpriteFrames" load_steps=12 format=3 uid="uid://c24nudjplhgoy"]
 
 [ext_resource type="Texture2D" uid="uid://t3otua4al0eb" path="res://assets/player/The Fox jumping1.png" id="1_jxnyw"]
 [ext_resource type="Texture2D" uid="uid://dyybacdslvl1g" path="res://assets/player/The Fox.png" id="2_upoog"]
